@@ -143,6 +143,7 @@ function registrarFallo(ip) {
 
 /* ---------------- Validación de datos ---------------- */
 const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
+const ESTADOS_CITA = ["Agendada", "Confirmada", "Atendida", "Cancelada", "No asistió"];
 const txt = max => v => (v == null ? "" : String(v).slice(0, max).trim());
 const CAMPOS = {
   expedientes: {
@@ -153,7 +154,8 @@ const CAMPOS = {
     nombre: txt(80), telefono: txt(20), auto: txt(80), servicio: txt(60), fecha: v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""),
     hora: v => (/^\d{2}:\d{2}$/.test(v) ? v : ""), placas: v => txt(12)(v).toUpperCase(), km: txt(7),
     sintomas: v => (Array.isArray(v) ? v.slice(0, 10).map(txt(60)).filter(Boolean) : []),
-    desde: txt(40), notas: txt(500), creado: txt(30)
+    desde: txt(40), notas: txt(500), creado: txt(30),
+    estado: v => (ESTADOS_CITA.includes(v) ? v : "Agendada")
   }
 };
 function limpiar(col, cuerpo, parcial) {

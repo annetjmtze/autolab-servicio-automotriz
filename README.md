@@ -5,6 +5,8 @@ Sitio web para el taller AutoLab (Uruapan, Michoacán).
 - **Citas en línea:** el cliente llena el formulario y lo envía por WhatsApp o correo. Las tarjetas de servicio abren el formulario ya prellenado.
 - **AutoBot:** asistente animado que se recarga sobre los recuadros de la página y da ayuda según la sección.
 - **Panel del taller con inicio de sesión:** expedientes de vehículos y agenda de citas guardados en el servidor. Solo los ve quien entra con el usuario y la contraseña del taller (pie de página → "Acceso del taller").
+- **Resumen del administrador:** total de citas agendadas, citas de hoy y de los próximos 7 días, citas atendidas, expedientes, vehículos en el taller y listos para entregar, vehículos por estado y próximas citas.
+- **Administración completa:** editar y eliminar expedientes y citas, estados de cita (Agendada, Confirmada, Atendida, Cancelada, No asistió), búsqueda y filtros, y crear un expediente a partir de una cita.
 
 ## Inicio de sesión
 
