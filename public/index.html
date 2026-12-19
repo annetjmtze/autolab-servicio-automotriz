@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoLab | Servicio Automotriz</title>
-  <meta name="claude:search" content="Sitio web de un taller mecánico con tema oscuro y acentos rojos. Los clientes llenan un formulario de cita y lo envían por WhatsApp o por correo; el taller administra expedientes y agenda en un panel privado, y la página muestra contacto y ubicación. Al tocar una tarjeta de servicio, el formulario de cita se abre prellenado con ese servicio. Incluye un asistente virtual en forma de robot animado que sigue al cursor por la página y da ayuda según la sección, y los recuadros se animan al aparecer y al tocarlos. Parecido a la página de un taller automotriz con agenda en línea." />
+  <meta name="claude:search" content="Sitio web de un taller mecánico con tema oscuro y acentos rojos. Los clientes llenan un formulario de cita y lo envían por WhatsApp o por correo; el taller administra expedientes y agenda en un panel privado, y la página muestra contacto y ubicación. Al tocar una tarjeta de servicio, el formulario de cita se abre prellenado con ese servicio. La portada tiene un panel para iniciar sesión o crear cuenta de cliente. Incluye un asistente virtual en forma de robot animado que sigue al cursor por la página y da ayuda según la sección, y los recuadros se animan al aparecer y al tocarlos. Parecido a la página de un taller automotriz con agenda en línea." />
   <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
   <style>
     :root {
@@ -404,6 +404,36 @@
     #citaForm.resaltado { animation: resalte 1.2s ease-out; border-radius: 8px; }
     @keyframes resalte { from { box-shadow: 0 0 0 3px var(--red); } to { box-shadow: 0 0 0 0 transparent; } }
 
+    /* Panel de inicio de sesión en la portada */
+    .hero-wrap { max-width: 1120px; margin: 0 auto; }
+    .hero.con-acceso .hero-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; text-align: left; }
+    .hero.con-acceso p { margin-left: 0; }
+    .hero.con-acceso .btn-group { justify-content: flex-start; }
+    .login-card {
+      background: rgba(38, 38, 38, 0.92); border: 1px solid var(--border); border-top: 3px solid var(--red);
+      border-radius: 14px; padding: 26px; text-align: left; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .login-card h2 { font-size: 1.3rem; margin-bottom: 4px; }
+    .login-card > p { color: var(--muted); font-size: 0.9rem; margin: 0 0 18px; }
+    .login-card label { margin-top: 12px; }
+    .login-card label:first-of-type { margin-top: 0; }
+    .login-card .btn { width: 100%; margin-top: 18px; }
+    .login-card .login-pie { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+    .login-card .login-pie button { background: none; border: 0; color: var(--red); font-weight: 600; cursor: pointer; padding: 0; font-size: 0.85rem; }
+    .login-card .login-pie button:hover { text-decoration: underline; }
+    .login-ok { display: grid; gap: 10px; }
+    .login-ok .btn { margin-top: 4px; }
+    @media (min-width: 721px) { nav { align-items: center; } }
+    .nav-login { background: var(--red); color: #fff !important; padding: 7px 14px; border-radius: 8px; font-weight: 600; }
+    .nav-login:hover { background: var(--red-hover); }
+    @media (max-width: 860px) {
+      .hero.con-acceso .hero-wrap { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+      .hero.con-acceso p { margin-left: auto; }
+      .hero.con-acceso .btn-group { justify-content: center; }
+      .login-card { max-width: 420px; width: 100%; margin: 0 auto; }
+    }
+    @media (max-width: 720px) { .nav-login { text-align: center; margin-top: 8px; } }
+
     /* Resumen del administrador */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
@@ -638,17 +668,45 @@
         <a href="#ubicacion">Ubicación y horario</a>
         <a href="#panel" id="navPanel" hidden>Panel del taller</a>
         <a href="#micuenta" id="navCuenta" hidden>Mi cuenta</a>
+        <a href="#inicio" id="navLogin" class="nav-login" hidden>Iniciar sesión</a>
       </nav>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="hero">
-    <h1>Precisión y control para tu <span>vehículo</span></h1>
-    <p>Mantenimiento preventivo, diagnóstico profesional y seguimiento digital con expediente individual para cada automóvil.</p>
-    <div class="btn-group">
-      <a href="#citas" class="btn btn-primary">Programar una cita</a>
-      <a href="https://maps.app.goo.gl/LSQ18dvemBLJVxm18" class="btn btn-outline">Cómo llegar</a>
+  <section class="hero" id="inicio">
+    <div class="hero-wrap">
+      <div>
+        <h1>Precisión y control para tu <span>vehículo</span></h1>
+        <p>Mantenimiento preventivo, diagnóstico profesional y seguimiento digital con expediente individual para cada automóvil.</p>
+        <div class="btn-group">
+          <a href="#citas" class="btn btn-primary">Programar una cita</a>
+          <a href="https://maps.app.goo.gl/LSQ18dvemBLJVxm18" class="btn btn-outline">Cómo llegar</a>
+        </div>
+      </div>
+
+      <aside class="login-card" id="loginCard" aria-labelledby="loginCardTitulo" hidden>
+        <form id="heroLogin" novalidate>
+          <h2 id="loginCardTitulo">Inicia sesión</h2>
+          <p>Consulta tus citas y el estado de tu vehículo. Si eres del taller, entra a tu panel.</p>
+          <label for="heroUsuario">Usuario</label>
+          <input type="text" id="heroUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" />
+          <label for="heroPassword">Contraseña</label>
+          <input type="password" id="heroPassword" name="password" autocomplete="current-password" maxlength="200" />
+          <p id="heroError" class="acceso-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary" id="heroEntrar">Entrar</button>
+          <div class="login-pie">
+            <span>¿No tienes cuenta?</span>
+            <button type="button" id="heroCrearCuenta">Crear cuenta</button>
+          </div>
+        </form>
+        <div id="heroSesion" class="login-ok" hidden>
+          <h2 id="heroSaludo">Hola</h2>
+          <p class="record-meta" id="heroRol" style="margin: 0;"></p>
+          <a href="#micuenta" class="btn btn-primary" id="heroIr">Ir a mi cuenta</a>
+          <button type="button" class="btn btn-outline" id="heroSalir">Cerrar sesión</button>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -1754,7 +1812,56 @@
       }
       function iniciarSegunRol(d) {
         btn.hidden = true;
+        setTimeout(() => mostrarSesionEnPortada(d), 0);
         if (d.rol === "cliente") entrarCliente(d); else entrarAlPanel(d.usuario);
+      }
+
+      /* ---- Panel de inicio de sesión en la portada ---- */
+      function prepararPanelPortada() {
+        const card = $id("loginCard"), heroForm = $id("heroLogin"), errH = $id("heroError"), boton = $id("heroEntrar");
+        document.querySelector(".hero").classList.add("con-acceso");
+        card.hidden = false;
+        $id("navLogin").hidden = false;
+        $id("navLogin").addEventListener("click", ev => {
+          if (rol) return;   // con sesión el enlace lleva a la cuenta o al panel
+          ev.preventDefault();
+          $id("inicio").scrollIntoView({ behavior: "smooth" });
+          setTimeout(() => $id("heroUsuario").focus({ preventScroll: true }), 400);
+        });
+        $id("heroCrearCuenta").addEventListener("click", () => {
+          err.hidden = true; form.reset();
+          dlg.showModal(); modoAcceso(true);
+        });
+        heroForm.addEventListener("submit", async ev => {
+          ev.preventDefault();
+          errH.hidden = true;
+          const u = $id("heroUsuario").value.trim(), pw = $id("heroPassword").value;
+          if (!u || !pw) { errH.textContent = "Escribe tu usuario y contraseña."; errH.hidden = false; return; }
+          boton.disabled = true; boton.textContent = "Entrando…";
+          try {
+            const d = await llamarApi("POST", "/api/login", { usuario: u, password: pw });
+            heroForm.reset();
+            iniciarSegunRol(d);
+            showToast(d.rol === "cliente" ? "Bienvenido, " + (d.nombre || d.usuario) : "Bienvenido al panel del taller");
+            setTimeout(() => $id(d.rol === "cliente" ? "micuenta" : "panel").scrollIntoView({ behavior: "smooth" }), 300);
+          } catch (e) {
+            errH.textContent = e.message || "No se pudo iniciar sesión"; errH.hidden = false;
+            $id("heroPassword").value = ""; $id("heroPassword").focus();
+          } finally { boton.disabled = false; boton.textContent = "Entrar"; }
+        });
+        $id("heroSalir").addEventListener("click", () => salir());
+      }
+      // Cuando alguien inicia sesión, la tarjeta de la portada muestra su sesión
+      function mostrarSesionEnPortada(d) {
+        if ($id("loginCard").hidden && !document.querySelector(".hero.con-acceso")) return;
+        $id("heroLogin").hidden = true;
+        $id("heroSesion").hidden = false;
+        $id("heroSaludo").textContent = "Hola, " + (d.nombre && d.rol === "cliente" ? d.nombre : d.usuario);
+        $id("heroRol").textContent = d.rol === "cliente" ? "Sesión de cliente" : "Sesión de administrador del taller";
+        const ir = $id("heroIr"), nav = $id("navLogin");
+        ir.href = d.rol === "cliente" ? "#micuenta" : "#panel";
+        ir.textContent = d.rol === "cliente" ? "Ir a mi cuenta" : "Ir al panel del taller";
+        nav.hidden = true;
       }
 
       /* ---- Crear la cuenta o guardar la cita al enviar el formulario ---- */
@@ -1945,6 +2052,7 @@
           if (r.status === 404 || !(r.headers.get("content-type") || "").includes("json")) return null;  // sin servidor: no hay panel
           btn.hidden = false;
           prepararCuentaEnCita();
+          prepararPanelPortada();
           return r.ok ? r.json() : null;
         })
         .then(d => { if (d && d.usuario) iniciarSegunRol(d); })
@@ -2011,11 +2119,11 @@
         } finally { entrar.disabled = false; entrar.textContent = "Entrar"; }
       });
 
-      const salir = async () => {
+      async function salir() {
         try { await llamarApi("POST", "/api/logout"); } catch (e) {}
         location.hash = "";
         location.reload();
-      };
+      }
       document.getElementById("btnSalir").addEventListener("click", salir);
       document.getElementById("btnSalirCliente").addEventListener("click", salir);
 
