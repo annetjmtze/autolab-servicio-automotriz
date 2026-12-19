@@ -1,0 +1,56 @@
+# AutoLab · Servicio Automotriz
+
+Sitio web para el taller AutoLab (Uruapan, Michoacán).
+
+- **Citas en línea:** el cliente llena el formulario y lo envía por WhatsApp o correo. Las tarjetas de servicio abren el formulario ya prellenado.
+- **AutoBot:** asistente animado que se recarga sobre los recuadros de la página y da ayuda según la sección.
+- **Panel del taller con inicio de sesión:** expedientes de vehículos y agenda de citas guardados en el servidor. Solo los ve quien entra con el usuario y la contraseña del taller (pie de página → "Acceso del taller").
+
+## Inicio de sesión
+
+| Variable | Para qué sirve |
+|---|---|
+| `ADMIN_USUARIO` | Usuario del taller, p. ej. `autolab`. |
+| `ADMIN_PASSWORD` | Contraseña inicial (mínimo 10 caracteres). Solo se usa para crear la cuenta la primera vez. |
+| `ADMIN_RESET` | Ponla en `1` y reinicia para restablecer la contraseña con `ADMIN_PASSWORD`. Después quítala. |
+| `DATA_DIR` | Carpeta de datos. En Railway, la ruta del volumen (p. ej. `/data`). |
+
+Seguridad incluida:
+
+- Contraseñas guardadas con **scrypt** y sal aleatoria; nunca en texto plano.
+- Sesión en cookie `HttpOnly`, `Secure` y `SameSite=Strict`, válida 12 horas.
+- Bloqueo de 15 minutos tras 5 intentos fallidos (por IP y por usuario).
+- Protección CSRF: toda petición que cambia datos exige el encabezado `X-AutoLab`.
+- Los datos que llegan se validan campo por campo; los campos desconocidos se descartan.
+- Encabezados de seguridad (CSP, `nosniff`, `X-Frame-Options`).
+- Al cambiar la contraseña desde el panel se cierran las demás sesiones abiertas.
+
+## Datos
+
+Se guardan en `DATA_DIR/autolab.json` (escritura atómica). En Railway, **monta un volumen** en esa ruta; sin volumen los datos se pierden en cada despliegue. Desde el panel se puede descargar y restaurar un respaldo.
+
+## Editar datos del taller
+
+En `public/index.html`, al inicio del script, el bloque `TALLER` contiene dirección, horario (lunes a domingo), fotos y reseñas reales.
+
+## Ejecutar en local
+
+```bash
+ADMIN_USUARIO=autolab ADMIN_PASSWORD='tu-contraseña-larga' npm start
+# http://localhost:3000
+```
+
+No tiene dependencias: solo necesita Node 18 o superior.
+
+## API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/login` | `{ usuario, password }` → abre sesión |
+| POST | `/api/logout` | Cierra la sesión |
+| GET | `/api/sesion` | `{ usuario }` o `{ usuario: null }` |
+| POST | `/api/password` | `{ actual, nueva }` |
+| GET/POST | `/api/expedientes`, `/api/citas` | Lista / crea |
+| PATCH/DELETE | `/api/expedientes/:id`, `/api/citas/:id` | Modifica / borra |
+| GET/POST | `/api/respaldo` | Descarga / restaura todo |
+| GET | `/salud` | Revisión de estado |

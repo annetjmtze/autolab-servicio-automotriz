@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLab | Servicio Automotriz</title>
+  <meta name="claude:search" content="Sitio web de un taller mecánico con tema oscuro y acentos rojos. Los clientes llenan un formulario de cita y lo envían por WhatsApp o por correo; el taller administra expedientes y agenda en un panel privado, y la página muestra contacto y ubicación. Al tocar una tarjeta de servicio, el formulario de cita se abre prellenado con ese servicio. Incluye un asistente virtual en forma de robot animado que sigue al cursor por la página y da ayuda según la sección, y los recuadros se animan al aparecer y al tocarlos. Parecido a la página de un taller automotriz con agenda en línea." />
+  <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #262626;
+      --surface-2: #323232;
+      --border: #3d3d3d;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-text strong {
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .brand-text span {
+      font-size: 0.7rem;
+      color: var(--red);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 20px 72px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top center, rgba(220, 38, 38, 0.14), transparent 55%);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      color: var(--red);
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 32px;
+      font-size: 1.05rem;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Section Headings */
+    .section-header {
+      margin-bottom: 32px;
+    }
+
+    .section-header .eyebrow {
+      color: var(--red);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-header h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Forms */
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--red);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      max-width: 300px;
+    }
+
+    /* Records List */
+    .records-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .record-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .record-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .record-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+    }
+
+    /* Contact / Map Box */
+    .map-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .divider {
+      border-top: 1px solid var(--border);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--red);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tarjetas de servicio que llevan al formulario */
+    .card-link { display: flex; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; transition: border-color 0.2s, transform 0.2s, background 0.2s; }
+    .card-link:hover { border-color: var(--red); background: var(--surface-2); transform: translateY(-2px); }
+    .card-link:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+    .card-cta { margin-top: auto; padding-top: 14px; color: var(--red); font-weight: 600; font-size: 0.88rem; }
+    .preset-aviso { background: var(--red-soft); border: 1px solid rgba(220, 38, 38, 0.35); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 18px; }
+    #citaForm.resaltado { animation: resalte 1.2s ease-out; border-radius: 8px; }
+    @keyframes resalte { from { box-shadow: 0 0 0 3px var(--red); } to { box-shadow: 0 0 0 0 transparent; } }
+
+    /* Animación de recuadros */
+    .js-anim .anim { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+    .js-anim .anim.visto { opacity: 1; transform: none; }
+    .toca { animation: toca 0.38s ease-out; }
+    @keyframes toca { 0% { transform: scale(1); } 35% { transform: scale(0.975); box-shadow: 0 0 0 2px var(--red), 0 8px 24px rgba(220, 38, 38, 0.18); } 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; } }
+    .record-item { animation: entra 0.35s ease-out both; }
+    .record-item:nth-child(2) { animation-delay: 0.05s; } .record-item:nth-child(3) { animation-delay: 0.1s; }
+    .record-item:nth-child(4) { animation-delay: 0.15s; } .record-item:nth-child(n+5) { animation-delay: 0.2s; }
+    .aviso:not([hidden]), .preset-aviso:not([hidden]), .toast.show { animation: entra 0.3s ease-out; }
+    @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+
+    /* Menú móvil */
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 42px; height: 42px;
+      align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text);
+    }
+    .nav-toggle svg { width: 22px; height: 22px; }
+    @media (max-width: 720px) {
+      .nav-container { position: relative; }
+      .nav-toggle { display: inline-flex; }
+      nav {
+        display: none;
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        flex-direction: column;
+        gap: 0;
+        background: #0a0a0a;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+        padding: 6px 20px 14px;
+      }
+      nav.open { display: flex; }
+      nav a { padding: 12px 0; font-size: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      nav a:last-child { border-bottom: 0; }
+    }
+
+    /* Galería */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .photo {
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+    }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo figcaption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+    }
+    .photo.vacia {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; color: var(--muted); text-align: center; padding: 16px;
+      border-style: dashed;
+      background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 12px, #2a2a2a 12px, #2a2a2a 24px);
+    }
+    .photo.vacia svg { width: 40px; height: 40px; color: var(--red); }
+    .photo.vacia figcaption { position: static; background: none; padding: 0; }
+    @media (max-width: 720px) {
+      header { backdrop-filter: none; background: #0a0a0a; }
+      .gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .gallery .photo:first-child { grid-column: 1 / -1; }
+    }
+
+    /* Opiniones */
+    .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .review .stars { color: #fbbf24; letter-spacing: 2px; margin-bottom: 8px; }
+    .review p { color: var(--text); font-size: 0.95rem; margin-bottom: 10px; }
+    .review .autor { color: var(--muted); font-size: 0.85rem; }
+    .reviews-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+    /* Ubicación y horario */
+    .info-list { list-style: none; display: grid; gap: 14px; margin-bottom: 20px; }
+    .info-list li { display: flex; gap: 12px; align-items: flex-start; }
+    .info-list svg { width: 20px; height: 20px; color: var(--red); flex: none; margin-top: 2px; }
+    .info-list strong { display: block; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    .horario { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .horario td { padding: 4px 0; }
+    .horario td:last-child { text-align: right; color: var(--muted); }
+    .horario tr.hoy td { color: var(--text); font-weight: 700; }
+    .map-embed {
+      width: 100%; aspect-ratio: 16 / 10; border: 0; border-radius: 8px;
+      background: var(--surface-2); filter: grayscale(0.3) contrast(1.05);
+    }
+
+    /* Acceso del taller */
+    .link-btn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.8rem; margin-top: 8px; }
+    .link-btn:hover { color: var(--text); }
+    dialog.acceso {
+      margin: auto;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-top: 3px solid var(--red);
+      border-radius: 12px; padding: 24px;
+      width: min(380px, calc(100vw - 32px));
+    }
+    dialog.acceso::backdrop { background: rgba(0,0,0,0.7); }
+    dialog.acceso h3 { margin-bottom: 6px; }
+    dialog.acceso p { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+    .acceso-error { color: #f87171 !important; margin-top: 10px; margin-bottom: 0 !important; }
+    .panel-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+    [hidden] { display: none !important; }
+
+    .logo {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+
+    .card-narrow {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .sub-title {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+
+    .aviso {
+      background: var(--red-soft);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .sintomas {
+      border: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sintomas legend {
+      width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+    }
+
+    .check input {
+      width: auto;
+      padding: 0;
+      accent-color: var(--red);
+    }
+
+    .vista summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .vista pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--surface-2);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <svg class="logo" viewBox="0 0 878 206" fill="#dc2626" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AutoLab">
+          <path fill-rule="evenodd" d="M596.1 193.5C596.0 171.2,604.1 152.0,620.5 135.5C636.8 119.1,656.0 111.1,678.7 111.0C721.3 110.9,756.5 141.4,762.0 183.4C763.3 192.8,763.0 203.7,761.7 198.5C756.3 178.0,750.4 167.1,737.6 154.5C691.5 109.0,614.7 130.5,598.4 193.4L596.1 202.5L596.1 193.5ZM56.0 194.9C56.1 149.8,90.8 113.2,135.5 111.3C170.3 109.7,200.2 127.6,215.0 158.5C220.1 169.1,222.0 177.3,222.7 190.5C223.3 202.9,222.9 203.6,220.6 193.7C211.3 153.9,170.8 125.7,130.1 130.8C95.3 135.2,67.4 159.5,58.9 192.9C56.5 202.4,56.0 202.8,56.0 194.9ZM772.0 171.8C767.7 159.8,760.5 147.2,755.1 142.2C751.9 139.2,752.5 139.3,773.2 144.5C807.7 153.1,839.7 165.7,849.5 174.4L853.5 177.9L813.9 178.0L774.3 178.0L772.0 171.8ZM870.8 173.6C860.5 160.7,830.5 145.5,799.6 137.5C794.1 136.1,789.5 134.8,789.3 134.7C789.2 134.5,796.3 133.5,805.3 132.5C831.0 129.7,830.0 130.2,818.9 125.3C770.8 104.2,711.1 95.1,628.1 96.3C580.0 96.9,547.4 100.1,507.6 108.0C481.0 113.4,470.5 114.4,446.0 114.3C409.1 114.2,377.9 109.0,342.0 97.0C324.4 91.1,318.2 88.0,331.0 91.5C352.0 97.3,373.7 99.4,406.4 98.7C441.0 98.0,463.6 95.7,537.5 85.5C577.8 79.9,603.3 76.4,622.5 73.9C644.3 71.0,684.5 70.3,705.0 72.4C758.4 78.1,810.9 96.9,850.3 124.5C863.9 134.0,863.3 133.0,868.9 156.0C871.6 167.3,873.8 176.6,873.6 176.7C873.5 176.8,872.2 175.4,870.8 173.6ZM15.0 170.2C15.0 168.9,25.9 152.8,31.8 145.7C42.4 132.7,57.0 120.4,71.1 112.7C84.7 105.2,108.7 99.2,121.0 100.2L125.5 100.5L117.0 103.3C88.5 112.7,67.1 129.9,55.9 152.4C53.7 156.9,51.3 162.8,50.6 165.5L49.4 170.5L32.2 170.8C22.7 170.9,15.0 170.7,15.0 170.2ZM4.3 158.0C5.2 144.1,10.2 131.1,20.6 115.3L26.0 107.2L26.0 89.4L26.0 71.7L28.3 73.7C36.9 81.8,56.2 78.7,118.3 59.4C189.0 37.4,230.1 26.6,282.6 16.1C394.3 -6.3,499.0 2.9,578.5 42.0C593.6 49.4,613.0 61.3,613.7 63.5C614.0 64.4,587.9 70.1,583.6 70.0C582.6 70.0,577.1 67.5,571.4 64.5C500.5 27.0,408.3 17.5,307.0 37.1C271.4 44.0,231.5 55.4,202.2 67.0L193.8 70.3L204.2 74.0C226.1 81.7,241.3 91.4,258.6 108.5C266.5 116.4,272.8 123.8,276.9 130.0C280.4 135.2,283.3 139.6,283.4 139.7C283.6 139.9,305.7 141.6,332.6 143.5C359.5 145.4,390.5 147.7,401.5 148.5C412.5 149.3,453.2 152.3,492.0 155.0C530.8 157.8,563.2 160.2,564.0 160.4C564.8 160.6,498.4 160.8,416.3 160.9L267.1 161.0L265.0 156.3C258.7 142.1,240.5 121.2,224.3 109.7C193.5 87.8,151.3 77.8,113.0 83.4C69.3 89.8,29.9 118.9,6.0 162.5L3.8 166.5L4.3 158.0ZM234.5 158.1C233.4 154.5,224.1 139.9,218.8 133.4C208.7 120.8,193.7 109.8,178.8 103.9C169.7 100.4,171.1 100.2,182.6 103.6C206.6 110.5,230.9 127.0,249.0 148.7C253.4 154.0,257.0 158.7,257.0 159.2C257.0 159.6,252.1 160.0,246.1 160.0C236.2 160.0,235.1 159.8,234.5 158.1Z"/>
+        </svg>
+        <div class="brand-text">
+          <strong>AutoLab</strong>
+          <span>Servicio Automotriz</span>
+        </div>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav id="mainNav">
+        <a href="#servicios">Servicios</a>
+        <a href="#taller">El taller</a>
+        <a href="#citas">Agendar cita</a>
+        <a href="#opiniones">Opiniones</a>
+        <a href="#ubicacion">Ubicación y horario</a>
+        <a href="#panel" id="navPanel" hidden>Panel del taller</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Precisión y control para tu <span>vehículo</span></h1>
+    <p>Mantenimiento preventivo, diagnóstico profesional y seguimiento digital con expediente individual para cada automóvil.</p>
+    <div class="btn-group">
+      <a href="#citas" class="btn btn-primary">Programar una cita</a>
+      <a href="https://maps.app.goo.gl/LSQ18dvemBLJVxm18" class="btn btn-outline">Cómo llegar</a>
+    </div>
+  </section>
+
+  <!-- Servicios -->
+  <section id="servicios" class="container">
+    <div class="section-header">
+      <div class="eyebrow">Especialidades</div>
+      <h2>Servicios principales</h2>
+    </div>
+    <div class="grid-3">
+      <a href="#citas" class="card card-link" data-preset="mantenimiento">
+        <h3>Mantenimiento Preventivo</h3>
+        <p>Afinación mayor y menor, cambio de aceite, filtros y revisión de niveles.</p>
+        <span class="card-cta">Agendar este servicio <span aria-hidden="true">→</span></span>
+      </a>
+      <a href="#citas" class="card card-link" data-preset="diagnostico">
+        <h3>Diagnóstico Electrónico</h3>
+        <p>Escaneo computarizado para detectar fallas en motor, sensores y transmisión.</p>
+        <span class="card-cta">Agendar este servicio <span aria-hidden="true">→</span></span>
+      </a>
+      <a href="#citas" class="card card-link" data-preset="frenos">
+        <h3>Frenos y Suspensión</h3>
+        <p>Revisión y reemplazo de balatas, discos, amortiguadores y alineación.</p>
+        <span class="card-cta">Agendar este servicio <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Galería -->
+  <section id="taller" class="container">
+    <div class="section-header">
+      <div class="eyebrow">Instalaciones</div>
+      <h2>Conoce el taller</h2>
+      <p>Así trabajamos con tu vehículo.</p>
+    </div>
+    <div id="galeria" class="gallery"></div>
+  </section>
+  <div class="divider"></div>
+  <!-- Programar Citas (público) -->
+  <section id="citas" class="container">
+    <div class="section-header">
+      <div class="eyebrow">Agenda</div>
+      <h2>Programa tu cita</h2>
+      <p>Llena el formato y envía tu solicitud por WhatsApp o correo. Te confirmamos la fecha y la hora por el mismo medio.</p>
+    </div>
+
+    <div class="card card-narrow">
+      <form id="citaForm">
+        <div id="presetAviso" class="preset-aviso" role="status" hidden></div>
+        <div class="form-row">
+          <div>
+            <label for="citaNombre">Tu nombre</label>
+            <input type="text" id="citaNombre" placeholder="Nombre completo" maxlength="80" required />
+          </div>
+          <div>
+            <label for="citaTel">Tu teléfono</label>
+            <input type="tel" id="citaTel" placeholder="10 dígitos" maxlength="15" pattern="\+?[0-9 ]{10,15}" title="Escribe de 10 a 15 dígitos" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="citaAuto">Vehículo (marca, modelo y año)</label>
+            <input type="text" id="citaAuto" placeholder="Ej. Mazda 3 2019" maxlength="80" required />
+          </div>
+          <div>
+            <label for="citaServicio">Servicio solicitado</label>
+            <select id="citaServicio">
+              <option value="Mantenimiento / Afinación">Mantenimiento / Afinación</option>
+              <option value="Diagnóstico por escáner">Diagnóstico por escáner</option>
+              <option value="Frenos y suspensión">Frenos y suspensión</option>
+              <option value="Cambio de aceite">Cambio de aceite</option>
+              <option value="Revisión general">Revisión general</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="citaFecha">Fecha</label>
+            <input type="date" id="citaFecha" required />
+          </div>
+          <div>
+            <label for="citaHora">Hora</label>
+            <input type="time" id="citaHora" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="citaPlacas">Placas (opcional)</label>
+            <input type="text" id="citaPlacas" placeholder="Ej. ABC-123-D" maxlength="12" />
+          </div>
+          <div>
+            <label for="citaKm">Kilometraje aproximado (opcional)</label>
+            <input type="number" id="citaKm" placeholder="Ej. 65000" min="0" max="999999" />
+          </div>
+        </div>
+
+        <fieldset class="sintomas">
+          <legend>¿Qué presenta tu vehículo? Marca los que apliquen</legend>
+          <label class="check"><input type="checkbox" id="sint1" value="Ruido extraño" /> Ruido extraño</label>
+          <label class="check"><input type="checkbox" id="sint2" value="Vibración" /> Vibración</label>
+          <label class="check"><input type="checkbox" id="sint3" value="Testigo encendido en el tablero" /> Testigo encendido</label>
+          <label class="check"><input type="checkbox" id="sint4" value="Fuga de líquido" /> Fuga de líquido</label>
+          <label class="check"><input type="checkbox" id="sint5" value="Humo o sobrecalentamiento" /> Humo o sobrecalentamiento</label>
+          <label class="check"><input type="checkbox" id="sint6" value="Problema en frenos o dirección" /> Frenos o dirección</label>
+          <label class="check"><input type="checkbox" id="sint7" value="No enciende o se apaga" /> No enciende o se apaga</label>
+          <label class="check"><input type="checkbox" id="sint8" value="Solo mantenimiento" /> Solo mantenimiento</label>
+        </fieldset>
+
+        <div>
+          <label for="citaDesde">¿Desde cuándo ocurre?</label>
+          <select id="citaDesde">
+            <option value="No aplica (mantenimiento)">No aplica (mantenimiento)</option>
+            <option value="Desde hoy">Desde hoy</option>
+            <option value="Hace unos días">Hace unos días</option>
+            <option value="Hace semanas">Hace semanas</option>
+            <option value="Hace meses">Hace meses</option>
+            <option value="No lo sé">No lo sé</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="citaNotas">Describe el problema con tus palabras</label>
+          <textarea id="citaNotas" maxlength="500" placeholder="Ej. Hace un ruido metálico al frenar, sobre todo por la mañana. El testigo del motor se enciende al acelerar."></textarea>
+        </div>
+
+        <details class="vista">
+          <summary>Ver cómo se enviará tu mensaje</summary>
+          <pre id="vistaMensaje"></pre>
+        </details>
+
+        <div class="btn-group" style="justify-content: flex-start;">
+          <a id="btnWhatsappCita" class="btn btn-primary" href="https://wa.me/524522527996">Enviar solicitud por WhatsApp</a>
+          <a id="btnCorreoCita" class="btn btn-outline" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=autolabservices05@gmail.com">Enviar por correo</a>
+          <button type="submit" id="btnGuardarCita" class="btn btn-outline" hidden>Guardar en agenda</button>
+        </div>
+        <p class="record-meta">Correo del taller: autolabservices05@gmail.com</p>
+        <div id="avisoCita" class="aviso" role="status" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Panel del taller (solo propietario) -->
+  <div class="divider" id="panelDivider" hidden></div>
+  <section id="panel" class="container" hidden>
+    <div class="section-header">
+      <div class="eyebrow">Solo para el taller</div>
+      <h2>Panel del taller</h2>
+      <p id="panelNota">Esta sección solo la ve el propietario. Los datos se guardan en tu cuenta y los consultas desde cualquier dispositivo.</p>
+    </div>
+
+    <div class="panel-tools" id="panelTools" hidden>
+      <button type="button" class="btn btn-outline btn-sm" id="btnRespaldo">Descargar respaldo</button>
+      <label class="btn btn-outline btn-sm" style="margin: 0; text-transform: none; letter-spacing: normal; font-size: 0.8rem; color: var(--text);">Restaurar respaldo<input type="file" id="inputRespaldo" accept="application/json,.json" hidden /></label>
+      <button type="button" class="btn btn-outline btn-sm" id="btnPassword">Cambiar contraseña</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnSalir">Cerrar sesión</button>
+      <span class="record-meta" id="sesionUsuario" style="align-self: center;"></span>
+    </div>
+    <h3 class="sub-title">Expedientes de vehículos</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Nuevo expediente</h3>
+        <form id="expedienteForm">
+          <div class="form-row">
+            <div>
+              <label for="expCliente">Propietario / Cliente</label>
+              <input type="text" id="expCliente" placeholder="Ej. Juan Pérez" required />
+            </div>
+            <div>
+              <label for="expTelefono">Teléfono</label>
+              <input type="tel" id="expTelefono" placeholder="Ej. 4521234567" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="expVehiculo">Marca y modelo</label>
+              <input type="text" id="expVehiculo" placeholder="Ej. Nissan Versa" required />
+            </div>
+            <div>
+              <label for="expAnio">Año</label>
+              <input type="number" id="expAnio" placeholder="2020" min="1950" max="2030" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="expPlacas">Placas</label>
+              <input type="text" id="expPlacas" placeholder="Ej. ABC-123-D" required />
+            </div>
+            <div>
+              <label for="expKm">Kilometraje</label>
+              <input type="number" id="expKm" placeholder="Ej. 65000" min="0" />
+            </div>
+          </div>
+
+          <div>
+            <label for="expEstado">Estado del servicio</label>
+            <select id="expEstado">
+              <option value="En revisión">En revisión</option>
+              <option value="En reparación">En reparación</option>
+              <option value="Esperando refacción">Esperando refacción</option>
+              <option value="Listo para entrega">Listo para entrega</option>
+              <option value="Entregado">Entregado</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="expNotas">Diagnóstico / Trabajos realizados</label>
+            <textarea id="expNotas" placeholder="Describe la falla, piezas cambiadas o recomendaciones..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Guardar expediente</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="toolbar">
+          <input type="text" id="buscarExpediente" class="search-input" placeholder="Buscar por cliente, auto o placas..." />
+          <span id="contadorExpedientes" class="record-meta">0 expedientes</span>
+        </div>
+        <div id="listaExpedientes" class="records-list"></div>
+      </div>
+    </div>
+
+    <h3 class="sub-title" style="margin-top: 48px;">Agenda de citas</h3>
+    <p class="record-meta" style="margin-bottom: 16px;">Cuando un cliente te envíe su solicitud por WhatsApp, captura sus datos en el formulario de “Programa tu cita” y pulsa “Guardar en agenda”.</p>
+    <div class="toolbar">
+      <span></span>
+      <span id="contadorCitas" class="record-meta">0 citas</span>
+    </div>
+    <div id="listaCitas" class="records-list"></div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Opiniones -->
+  <section id="opiniones" class="container">
+    <div class="section-header">
+      <div class="eyebrow">Opiniones</div>
+      <h2>Lo que dicen nuestros clientes</h2>
+    </div>
+    <div id="listaResenas" class="reviews"></div>
+    <div class="card reviews-cta">
+      <div>
+        <h3 style="margin-bottom: 4px;">¿Ya nos visitaste?</h3>
+        <p style="color: var(--muted);">Consulta las reseñas en Google o deja la tuya; nos ayuda mucho.</p>
+      </div>
+      <div class="btn-group">
+        <a href="https://maps.app.goo.gl/LSQ18dvemBLJVxm18" class="btn btn-primary">Ver y dejar reseña en Google</a>
+      </div>
+    </div>
+  </section>
+  <div class="divider"></div>
+  <!-- Ubicación, horario y contacto -->
+  <section id="ubicacion" class="container">
+    <div class="section-header">
+      <div class="eyebrow">Contacto</div>
+      <h2>Ubicación, horario y atención</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <ul class="info-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <div><strong>Dirección</strong><span id="txtDireccion"></span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div style="flex: 1;"><strong>Horario</strong><div id="txtHorario"></div></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+            <div><strong>Teléfono y WhatsApp</strong><span style="font-size: 1.15rem; font-weight: 700;">452 252 7996</span></div>
+          </li>
+        </ul>
+        <div class="btn-group" style="justify-content: flex-start;">
+          <a href="tel:4522527996" class="btn btn-primary">Llamar ahora</a>
+          <a href="https://wa.me/524522527996" class="btn btn-outline">WhatsApp</a>
+        </div>
+      </div>
+      <div class="map-box">
+        <iframe id="mapaEmbed" class="map-embed" title="Mapa de ubicación de AutoLab" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <a href="https://maps.app.goo.gl/LSQ18dvemBLJVxm18" class="btn btn-primary">Abrir ruta en Google Maps</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p>&copy; <span id="year"></span> AutoLab Servicio Automotriz — Tel: 452 252 7996</p>
+    <button type="button" class="link-btn" id="btnAcceso" hidden>Acceso del taller</button>
+  </footer>
+  <dialog id="dlgAcceso" class="acceso" aria-labelledby="accesoTitulo">
+    <form id="accesoForm" novalidate>
+      <h3 id="accesoTitulo">Acceso del taller</h3>
+      <p>Entra con el usuario y la contraseña del taller.</p>
+      <label for="accesoUsuario">Usuario</label>
+      <input type="text" id="accesoUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required />
+      <label for="accesoPassword" style="margin-top: 12px;">Contraseña</label>
+      <input type="password" id="accesoPassword" name="password" autocomplete="current-password" maxlength="200" required />
+      <p id="accesoError" class="acceso-error" role="alert" hidden></p>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
+        <button type="button" class="btn btn-outline" id="accesoCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="accesoEntrar">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dlgPassword" class="acceso" aria-labelledby="passTitulo">
+    <form id="passForm" novalidate>
+      <h3 id="passTitulo">Cambiar contraseña</h3>
+      <p>Usa al menos 10 caracteres. Las demás sesiones abiertas se cerrarán.</p>
+      <label for="passActual">Contraseña actual</label>
+      <input type="password" id="passActual" autocomplete="current-password" maxlength="200" required />
+      <label for="passNueva" style="margin-top: 12px;">Nueva contraseña</label>
+      <input type="password" id="passNueva" autocomplete="new-password" minlength="10" maxlength="200" required />
+      <label for="passNueva2" style="margin-top: 12px;">Repite la nueva contraseña</label>
+      <input type="password" id="passNueva2" autocomplete="new-password" minlength="10" maxlength="200" required />
+      <p id="passError" class="acceso-error" role="alert" hidden></p>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
+        <button type="button" class="btn btn-outline" id="passCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <link rel="stylesheet" href="bot.css" />
+  <script src="bot.js" defer></script>
+
+  <script>
+    /* ======================================================
+       DATOS DEL TALLER: edita aquí dirección, horario, fotos y reseñas.
+       - horario: 7 entradas, de lunes a domingo. "" = sin dato, "Cerrado" = cerrado.
+       - fotos: { src: "img/taller1.jpg", texto: "Área de servicio" }
+       - resenas: solo reseñas reales de clientes { autor, texto, estrellas }
+       ====================================================== */
+    const TALLER = {
+      direccion: "",
+      ciudad: "Uruapan, Michoacán",
+      lat: 19.4045179,
+      lng: -102.0194479,
+      horario: ["", "", "", "", "", "", ""],
+      fotos: [
+        { src: "", texto: "Área de servicio" },
+        { src: "", texto: "Diagnóstico por escáner" },
+        { src: "", texto: "Recepción de vehículos" }
+      ],
+      resenas: []
+    };
+    window.AUTOLAB_TALLER = TALLER;
+
+    const PHONE_WA = "524522527996";
+    const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    /* ---------- Enlaces externos en pestaña nueva ---------- */
+    function externos(root) {
+      root.querySelectorAll('a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    }
+    externos(document);
+
+    /* ---------- Menú móvil ---------- */
+    const navToggle = document.getElementById("navToggle");
+    const mainNav = document.getElementById("mainNav");
+    function setNav(open) {
+      mainNav.classList.toggle("open", open);
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    }
+    navToggle.addEventListener("click", () => setNav(!mainNav.classList.contains("open")));
+    mainNav.addEventListener("click", ev => { if (ev.target.closest("a")) setNav(false); });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape") setNav(false); });
+
+    /* ---------- Galería, reseñas, dirección y horario ---------- */
+    const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+    const ICONO_FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
+    (function pintarTaller() {
+      document.getElementById("galeria").innerHTML = TALLER.fotos.map(f => f.src
+        ? `<figure class="photo"><img src="${esc(f.src)}" alt="${esc(f.texto)}" loading="lazy" /><figcaption>${esc(f.texto)}</figcaption></figure>`
+        : `<figure class="photo vacia">${ICONO_FOTO}<figcaption>${esc(f.texto)}<br><small>Foto próximamente</small></figcaption></figure>`
+      ).join("");
+
+      const lr = document.getElementById("listaResenas");
+      lr.hidden = !TALLER.resenas.length;
+      lr.innerHTML = TALLER.resenas.map(r => `
+        <article class="card review">
+          <div class="stars" aria-label="${Number(r.estrellas) || 5} de 5 estrellas">${"★".repeat(Number(r.estrellas) || 5)}</div>
+          <p>“${esc(r.texto)}”</p>
+          <div class="autor">— ${esc(r.autor)}</div>
+        </article>`).join("");
+
+      document.getElementById("txtDireccion").textContent =
+        TALLER.direccion ? TALLER.direccion + ", " + TALLER.ciudad : TALLER.ciudad + " · ubicación exacta en el mapa";
+
+      const hayHorario = TALLER.horario.some(Boolean);
+      const hoyIdx = (new Date().getDay() + 6) % 7;
+      document.getElementById("txtHorario").innerHTML = hayHorario
+        ? `<table class="horario">${DIAS.map((d, i) => `<tr${i === hoyIdx ? ' class="hoy"' : ""}><td>${d}</td><td>${esc(TALLER.horario[i] || "Consultar")}</td></tr>`).join("")}</table>`
+        : `<span>Pregunta por WhatsApp el horario de atención del día.</span>`;
+
+      const mapa = document.getElementById("mapaEmbed");
+      if (self.claude) mapa.remove(); // dentro de Claude no se permiten mapas incrustados
+      else mapa.src = "https://maps.google.com/maps?q=" + TALLER.lat + "," + TALLER.lng + "&z=16&output=embed";
+    })();
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+    function plural(n, one, many) {
+      return n + " " + (n === 1 ? one : many);
+    }
+    function fmtFecha(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("es-MX", {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      });
+    }
+
+    /* ---------- Formulario público de cita ---------- */
+    const citaForm = document.getElementById("citaForm");
+    const btnWA = document.getElementById("btnWhatsappCita");
+    const btnGuardarCita = document.getElementById("btnGuardarCita");
+    const citaFecha = document.getElementById("citaFecha");
+
+    const hoy = new Date();
+    citaFecha.min = hoy.getFullYear() + "-" + String(hoy.getMonth() + 1).padStart(2, "0") + "-" + String(hoy.getDate()).padStart(2, "0");
+
+    function datosCita() {
+      const v = id => document.getElementById(id).value.trim();
+      return {
+        nombre: v("citaNombre"),
+        telefono: v("citaTel"),
+        auto: v("citaAuto"),
+        servicio: document.getElementById("citaServicio").value,
+        fecha: v("citaFecha"),
+        hora: v("citaHora"),
+        placas: v("citaPlacas").toUpperCase(),
+        km: v("citaKm"),
+        sintomas: [...document.querySelectorAll("#citaForm .sintomas input:checked")].map(x => x.value),
+        desde: document.getElementById("citaDesde").value,
+        notas: v("citaNotas")
+      };
+    }
+    // Formato del mensaje: en WhatsApp los títulos van en negritas (*texto*); en correo, texto simple
+    function mensajeCita(c, wa) {
+      const b = t => wa ? "*" + t + "*" : t;
+      const dato = (x, vacio) => x || vacio || "No indicado";
+      return [
+        b("SOLICITUD DE CITA - AUTOLAB"),
+        "",
+        b("DATOS DEL CLIENTE"),
+        "Nombre: " + dato(c.nombre),
+        "Teléfono: " + dato(c.telefono),
+        "",
+        b("VEHÍCULO"),
+        "Vehículo: " + dato(c.auto),
+        "Placas: " + dato(c.placas),
+        "Kilometraje: " + (c.km ? Number(c.km).toLocaleString("es-MX") + " km" : "No indicado"),
+        "",
+        b("SERVICIO SOLICITADO"),
+        "Servicio: " + c.servicio,
+        "Fecha preferida: " + (c.fecha ? fmtFecha(c.fecha) : "No indicada"),
+        "Hora preferida: " + dato(c.hora, "No indicada"),
+        "",
+        b("DESCRIPCIÓN DEL PROBLEMA"),
+        "Síntomas: " + (c.sintomas.length ? c.sintomas.join(", ") : "Ninguno marcado"),
+        "Desde cuándo: " + c.desde,
+        "Detalles: " + dato(c.notas, "Sin comentarios"),
+        "",
+        "Quedo en espera de su confirmación. Gracias."
+      ].join("\n");
+    }
+    const EMAIL_TALLER = "autolabservices05@gmail.com";
+    const btnCorreo = document.getElementById("btnCorreoCita");
+    const avisoCita = document.getElementById("avisoCita");
+
+    function actualizarEnlaceWA() {
+      const c = datosCita();
+      const msg = mensajeCita(c, true);
+      const msgMail = mensajeCita(c, false);
+      const vista = document.getElementById("vistaMensaje");
+      if (vista) vista.textContent = msgMail;
+      btnWA.href = "https://wa.me/" + PHONE_WA + "?text=" + encodeURIComponent(msg);
+      btnCorreo.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(EMAIL_TALLER) +
+        "&su=" + encodeURIComponent("Solicitud de cita - " + (c.nombre || "cliente")) +
+        "&body=" + encodeURIComponent(msgMail);
+    }
+    function mostrarAviso(medio) {
+      avisoCita.textContent = "Falta un paso: envía el mensaje que se abrió en " + medio +
+        ". Tu cita quedará confirmada una vez que el taller la revise y te mande la confirmación.";
+      avisoCita.hidden = false;
+    }
+    btnCorreo.addEventListener("click", ev => {
+      if (!citaForm.reportValidity()) { ev.preventDefault(); return; }
+      actualizarEnlaceWA();
+      mostrarAviso("Gmail");
+    });
+    citaForm.addEventListener("input", actualizarEnlaceWA);
+    citaForm.addEventListener("change", actualizarEnlaceWA);
+    btnWA.addEventListener("click", ev => {
+      if (!citaForm.reportValidity()) {
+        ev.preventDefault();
+        return;
+      }
+      actualizarEnlaceWA();
+      mostrarAviso("WhatsApp");
+    });
+    actualizarEnlaceWA();
+
+    /* ---------- Tarjetas de servicio → formulario prellenado ---------- */
+    const PRESETS = {
+      mantenimiento: {
+        nombre: "Mantenimiento preventivo",
+        servicio: "Mantenimiento / Afinación",
+        sintomas: ["Solo mantenimiento"],
+        desde: "No aplica (mantenimiento)",
+        notas: "Quiero agendar mantenimiento preventivo (afinación, cambio de aceite, filtros y revisión de niveles)."
+      },
+      diagnostico: {
+        nombre: "Diagnóstico electrónico",
+        servicio: "Diagnóstico por escáner",
+        sintomas: [],
+        desde: null,
+        notas: "Quiero un diagnóstico por escáner. Lo que noto en mi vehículo es: "
+      },
+      frenos: {
+        nombre: "Frenos y suspensión",
+        servicio: "Frenos y suspensión",
+        sintomas: [],
+        desde: null,
+        notas: "Quiero revisión de frenos y suspensión. Lo que noto es: "
+      }
+    };
+    const notasEl = document.getElementById("citaNotas");
+    const presetAviso = document.getElementById("presetAviso");
+    let notaPrevia = "";
+    function aplicarPreset(clave) {
+      const p = PRESETS[clave];
+      if (!p) return;
+      document.getElementById("citaServicio").value = p.servicio;
+      document.querySelectorAll("#citaForm .sintomas input").forEach(cb => {
+        if (cb.value === "Solo mantenimiento") cb.checked = p.sintomas.includes(cb.value);
+        else if (clave === "mantenimiento") cb.checked = false;
+      });
+      const desde = document.getElementById("citaDesde");
+      if (p.desde) desde.value = p.desde;
+      else if (desde.value === "No aplica (mantenimiento)") desde.value = "No lo sé";
+      // Solo reemplaza la descripción si está vacía o si la puso otra tarjeta
+      if (!notasEl.value.trim() || notasEl.value === notaPrevia) {
+        notasEl.value = p.notas;
+        notaPrevia = p.notas;
+      }
+      presetAviso.textContent = "Formulario listo para: " + p.nombre + ". Completa tus datos, la fecha y la hora, y envíalo.";
+      presetAviso.hidden = false;
+      presetAviso.style.animation = "none"; void presetAviso.offsetWidth; presetAviso.style.animation = "";
+      dispatchEvent(new CustomEvent("autolab:preset", { detail: clave }));
+      actualizarEnlaceWA();
+      citaForm.classList.remove("resaltado"); void citaForm.offsetWidth; citaForm.classList.add("resaltado");
+      document.getElementById("citas").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        const vacio = ["citaNombre", "citaTel", "citaAuto", "citaFecha", "citaHora"].map(id => document.getElementById(id)).find(e => !e.value);
+        (vacio || notasEl).focus({ preventScroll: true });
+      }, 450);
+    }
+    window.autolabPreset = aplicarPreset;
+
+    /* ---------- Animación de recuadros: aparecen al llegar y reaccionan al clic ---------- */
+    (function animarRecuadros() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("js-anim");
+      const io = new IntersectionObserver(entradas => {
+        entradas.forEach(e => {
+          if (!e.isIntersecting) return;
+          const hermanos = [...e.target.parentElement.children].filter(n => n.classList.contains("anim"));
+          e.target.style.transitionDelay = Math.min(hermanos.indexOf(e.target), 4) * 80 + "ms";
+          e.target.classList.add("visto");
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.12 });
+      const observar = () => document.querySelectorAll(".section-header, .card, .photo, .map-box").forEach(el => {
+        if (el.classList.contains("anim") || el.closest("#botPanel")) return;
+        el.classList.add("anim"); io.observe(el);
+      });
+      observar();
+      new MutationObserver(observar).observe(document.body, { childList: true, subtree: true });
+      document.addEventListener("click", ev => {
+        const r = ev.target.closest(".card, .record-item, .photo, .map-box");
+        if (!r || ev.target.closest("input, textarea, select, label")) return;
+        r.classList.remove("toca"); void r.offsetWidth; r.classList.add("toca");
+      });
+      document.addEventListener("animationend", ev => { if (ev.animationName === "toca") ev.target.classList.remove("toca"); });
+    })();
+
+    document.querySelectorAll(".card-link[data-preset]").forEach(card => {
+      card.addEventListener("click", ev => { ev.preventDefault(); aplicarPreset(card.dataset.preset); });
+    });
+
+    /* ---------- Panel del propietario ---------- */
+    let isOwner = false;
+    let db = null;
+    let stores = null;
+
+    function localLoad(key) {
+      try {
+        const a = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(a) ? a : [];
+      } catch (e) { return []; }
+    }
+    function localSave(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { /* sin almacenamiento */ }
+    }
+
+    // Almacén: base de datos de la cuenta, o este navegador si no hay base de datos
+    let api = false;   // true cuando el panel usa el servidor propio con inicio de sesión
+    async function llamarApi(metodo, ruta, cuerpo) {
+      const r = await fetch(ruta, {
+        method: metodo,
+        credentials: "same-origin",
+        headers: cuerpo !== undefined ? { "Content-Type": "application/json", "X-AutoLab": "1" } : { "X-AutoLab": "1" },
+        body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined
+      });
+      let datos = null;
+      try { datos = await r.json(); } catch (e) {}
+      if (r.status === 401 && ruta !== "/api/login" && ruta !== "/api/sesion") {
+        showToast("Tu sesión terminó. Vuelve a entrar.");
+        setTimeout(() => location.reload(), 1500);
+      }
+      if (!r.ok) throw Object.assign(new Error((datos && datos.error) || "Error " + r.status), { status: r.status });
+      return datos;
+    }
+
+    function makeStore(name, onChange) {
+      const key = "autolab_" + name;
+      let items = [];
+      if (api) {
+        const recargar = () => llamarApi("GET", "/api/" + name).then(d => { items = d; onChange(items); }).catch(() => {});
+        recargar();
+        setInterval(() => { if (!document.hidden) recargar(); }, 20000);   // ver cambios hechos desde otro dispositivo
+        addEventListener("focus", recargar);
+        return {
+          async add(obj) { await llamarApi("POST", "/api/" + name, obj); await recargar(); },
+          async patch(id, p) { await llamarApi("PATCH", "/api/" + name + "/" + encodeURIComponent(id), p); await recargar(); },
+          async remove(id) { await llamarApi("DELETE", "/api/" + name + "/" + encodeURIComponent(id)); await recargar(); }
+        };
+      }
+      if (db) {
+        db.collection(name).onSnapshot(snap => {
+          items = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          onChange(items);
+        }, () => showToast("No se pudo leer " + name));
+      } else {
+        items = localLoad(key);
+        onChange(items);
+      }
+      return {
+        async add(obj) {
+          const id = uid();
+          if (db) return db.doc(name + "/" + id).set(obj);
+          items = [{ ...obj, id }, ...items]; localSave(key, items); onChange(items);
+        },
+        async patch(id, p) {
+          if (db) return db.doc(name + "/" + id).update(p);
+          items = items.map(x => x.id === id ? { ...x, ...p } : x); localSave(key, items); onChange(items);
+        },
+        async remove(id) {
+          if (db) return db.doc(name + "/" + id).delete();
+          items = items.filter(x => x.id !== id); localSave(key, items); onChange(items);
+        }
+      };
+    }
+
+    let expedientes = [];
+    let citas = [];
+    const listaExp = document.getElementById("listaExpedientes");
+    const buscarExp = document.getElementById("buscarExpediente");
+    const contadorExp = document.getElementById("contadorExpedientes");
+    const listaCitas = document.getElementById("listaCitas");
+    const contadorCitas = document.getElementById("contadorCitas");
+    const expForm = document.getElementById("expedienteForm");
+
+    function renderExpedientes() {
+      const q = buscarExp.value.trim().toLowerCase();
+      const orden = [...expedientes].sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
+      const filtrados = orden.filter(e =>
+        !q || [e.cliente, e.vehiculo, e.placas, e.telefono].join(" ").toLowerCase().includes(q)
+      );
+      contadorExp.textContent = plural(expedientes.length, "expediente", "expedientes");
+      if (!filtrados.length) {
+        listaExp.innerHTML = '<div class="empty-state">' +
+          (expedientes.length ? "Ningún expediente coincide con tu búsqueda." : "Aún no hay expedientes. Registra el primer vehículo con el formulario.") + "</div>";
+        return;
+      }
+      listaExp.innerHTML = filtrados.map(e => `
+        <article class="record-item" data-id="${esc(e.id)}">
+          <div class="record-top">
+            <div>
+              <div class="record-title">${esc(e.vehiculo)} ${esc(e.anio)}</div>
+              <div class="record-meta">Placas: ${esc(e.placas)}${e.km ? " · " + Number(e.km).toLocaleString("es-MX") + " km" : ""}</div>
+            </div>
+            <span class="badge">${esc(e.estado)}</span>
+          </div>
+          <div class="record-meta">${esc(e.cliente)} · ${esc(e.telefono)}</div>
+          ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
+          <div class="btn-group" style="justify-content: flex-start;">
+            <select data-action="estado" aria-label="Cambiar estado" style="width:auto;">
+              ${ESTADOS.map(s => `<option value="${esc(s)}"${s === e.estado ? " selected" : ""}>${esc(s)}</option>`).join("")}
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" data-action="borrar">Eliminar</button>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderCitas() {
+      contadorCitas.textContent = plural(citas.length, "cita", "citas");
+      if (!citas.length) {
+        listaCitas.innerHTML = '<div class="empty-state">No hay citas guardadas todavía.</div>';
+        return;
+      }
+      const orden = [...citas].sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+      listaCitas.innerHTML = orden.map(c => `
+        <article class="record-item" data-id="${esc(c.id)}">
+          <div class="record-top">
+            <div>
+              <div class="record-title">${esc(c.servicio)}</div>
+              <div class="record-meta">${esc(fmtFecha(c.fecha))} · ${esc(c.hora)} h</div>
+            </div>
+            <span class="badge">Agendada</span>
+          </div>
+          <div class="record-meta">${esc(c.nombre)} · ${esc(c.telefono)} · ${esc(c.auto)}</div>
+          ${(c.placas || c.km || c.desde || (c.sintomas && c.sintomas.length)) ? `<p class="record-meta">${[c.placas ? "Placas: " + esc(c.placas) : "", c.km ? esc(c.km) + " km" : "", (c.sintomas && c.sintomas.length) ? "Presenta: " + c.sintomas.map(esc).join(", ") : "", c.desde ? "Desde: " + esc(c.desde) : ""].filter(Boolean).join(" · ")}</p>` : ""}
+          ${c.notas ? `<p class="record-meta" style="color: var(--text);">${esc(c.notas)}</p>` : ""}
+          <div class="btn-group" style="justify-content: flex-start;">
+            <button type="button" class="btn btn-outline btn-sm" data-action="cancelar">Cancelar cita</button>
+          </div>
+        </article>`).join("");
+    }
+
+    function wirePanel() {
+      expForm.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const val = id => document.getElementById(id).value.trim();
+        try {
+          await stores.exp.add({
+            cliente: val("expCliente"), telefono: val("expTelefono"),
+            vehiculo: val("expVehiculo"), anio: val("expAnio"),
+            placas: val("expPlacas").toUpperCase(), km: val("expKm"),
+            estado: document.getElementById("expEstado").value,
+            notas: val("expNotas"), creado: new Date().toISOString()
+          });
+          expForm.reset();
+          showToast("Expediente guardado");
+        } catch (e) { showToast("No se pudo guardar el expediente"); }
+      });
+      buscarExp.addEventListener("input", renderExpedientes);
+      listaExp.addEventListener("change", async ev => {
+        if (ev.target.dataset.action !== "estado") return;
+        const id = ev.target.closest(".record-item").dataset.id;
+        try { await stores.exp.patch(id, { estado: ev.target.value }); showToast("Estado actualizado"); }
+        catch (e) { showToast("No se pudo actualizar"); }
+      });
+      listaExp.addEventListener("click", async ev => {
+        const b = ev.target.closest('[data-action="borrar"]');
+        if (!b) return;
+        try { await stores.exp.remove(b.closest(".record-item").dataset.id); showToast("Expediente eliminado"); }
+        catch (e) { showToast("No se pudo eliminar"); }
+      });
+
+      citaForm.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        try {
+          await stores.citas.add({ ...datosCita(), creado: new Date().toISOString() });
+          citaForm.reset();
+          actualizarEnlaceWA();
+          showToast("Cita guardada en la agenda");
+        } catch (e) { showToast("No se pudo guardar la cita"); }
+      });
+      listaCitas.addEventListener("click", async ev => {
+        const b = ev.target.closest('[data-action="cancelar"]');
+        if (!b) return;
+        try { await stores.citas.remove(b.closest(".record-item").dataset.id); showToast("Cita cancelada"); }
+        catch (e) { showToast("No se pudo cancelar"); }
+      });
+    }
+
+    let panelListo = false;
+    function abrirPanel(modoLocal) {
+      for (const id of ["navPanel", "panel", "panelDivider", "btnGuardarCita"]) {
+        document.getElementById(id).hidden = false;
+      }
+      if (modoLocal) {
+        document.getElementById("panelTools").hidden = false;
+        document.getElementById("btnAcceso").hidden = true;
+        document.getElementById("panelNota").textContent =
+          "Esta sección solo aparece después de iniciar sesión. Los datos se guardan en el servidor del taller y los ves desde cualquier dispositivo.";
+      }
+      if (panelListo) return;
+      panelListo = true;
+      stores = {
+        exp: makeStore("expedientes", items => { expedientes = items; renderExpedientes(); }),
+        citas: makeStore("citas", items => { citas = items; renderCitas(); })
+      };
+      wirePanel();
+      if (!db && !api) showToast("Sin base de datos: los datos se guardan solo en este navegador");
+    }
+
+    /* --- Inicio de sesión del taller (cuando la página corre en su propio servidor) --- */
+    function initAccesoServidor() {
+      const btn = document.getElementById("btnAcceso");
+      const dlg = document.getElementById("dlgAcceso");
+      const form = document.getElementById("accesoForm");
+      const usuario = document.getElementById("accesoUsuario");
+      const pass = document.getElementById("accesoPassword");
+      const err = document.getElementById("accesoError");
+      const entrar = document.getElementById("accesoEntrar");
+
+      function entrarAlPanel(nombre) {
+        api = true;
+        document.getElementById("sesionUsuario").textContent = "Sesión: " + nombre;
+        abrirPanel(true);
+      }
+
+      // ¿Ya hay sesión abierta en este navegador?
+      fetch("/api/sesion", { credentials: "same-origin" })
+        .then(r => {
+          if (r.status === 404 || !(r.headers.get("content-type") || "").includes("json")) return null;  // sin servidor: no hay panel
+          btn.hidden = false;
+          return r.ok ? r.json() : null;
+        })
+        .then(d => { if (d && d.usuario) entrarAlPanel(d.usuario); })
+        .catch(() => {});
+
+      btn.addEventListener("click", () => {
+        err.hidden = true; form.reset();
+        dlg.showModal(); usuario.focus();
+      });
+      document.getElementById("accesoCancelar").addEventListener("click", () => dlg.close());
+      form.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        err.hidden = true;
+        if (!usuario.value.trim() || !pass.value) { err.textContent = "Escribe tu usuario y contraseña."; err.hidden = false; return; }
+        entrar.disabled = true; entrar.textContent = "Entrando…";
+        try {
+          const d = await llamarApi("POST", "/api/login", { usuario: usuario.value, password: pass.value });
+          pass.value = "";
+          dlg.close();
+          entrarAlPanel(d.usuario);
+          showToast("Bienvenido al panel del taller");
+          location.hash = "#panel";
+        } catch (e) {
+          err.textContent = e.message || "No se pudo iniciar sesión";
+          err.hidden = false;
+          pass.value = ""; pass.focus();
+        } finally { entrar.disabled = false; entrar.textContent = "Entrar"; }
+      });
+
+      document.getElementById("btnSalir").addEventListener("click", async () => {
+        try { await llamarApi("POST", "/api/logout"); } catch (e) {}
+        location.hash = "";
+        location.reload();
+      });
+
+      // Cambiar contraseña
+      const dlgP = document.getElementById("dlgPassword");
+      const formP = document.getElementById("passForm");
+      const errP = document.getElementById("passError");
+      document.getElementById("btnPassword").addEventListener("click", () => { errP.hidden = true; formP.reset(); dlgP.showModal(); document.getElementById("passActual").focus(); });
+      document.getElementById("passCancelar").addEventListener("click", () => dlgP.close());
+      formP.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const actual = document.getElementById("passActual").value;
+        const nueva = document.getElementById("passNueva").value;
+        const fallo = m => { errP.textContent = m; errP.hidden = false; };
+        if (nueva.length < 10) return fallo("La nueva contraseña debe tener al menos 10 caracteres.");
+        if (nueva !== document.getElementById("passNueva2").value) return fallo("Las contraseñas nuevas no coinciden.");
+        try {
+          await llamarApi("POST", "/api/password", { actual, nueva });
+          formP.reset(); dlgP.close();
+          showToast("Contraseña actualizada");
+        } catch (e) { fallo(e.message); }
+      });
+
+      // Respaldos (se guardan y restauran en el servidor)
+      document.getElementById("btnRespaldo").addEventListener("click", () => { location.href = "/api/respaldo"; });
+      document.getElementById("inputRespaldo").addEventListener("change", async ev => {
+        const f = ev.target.files[0]; ev.target.value = "";
+        if (!f) return;
+        let d;
+        try { d = JSON.parse(await f.text()); } catch (e) { return showToast("El archivo no es un respaldo válido de AutoLab"); }
+        if (d.tipo !== "autolab-respaldo" || !Array.isArray(d.expedientes) || !Array.isArray(d.citas)) return showToast("El archivo no es un respaldo válido de AutoLab");
+        if (!confirm("Esto reemplaza TODOS los expedientes y citas del taller con los del respaldo (" + d.expedientes.length + " expedientes, " + d.citas.length + " citas). ¿Continuar?")) return;
+        try { await llamarApi("POST", "/api/respaldo", d); location.reload(); }
+        catch (e) { showToast(e.message); }
+      });
+    }
+
+    async function initOwner() {
+      if (!self.claude) { initAccesoServidor(); return; }
+      try {
+        const user = await self.claude.use("user");
+        isOwner = (await user?.isOwner()) ?? false;
+      } catch (e) { isOwner = false; }
+      if (!isOwner) return;
+      try { db = (await self.claude.use("db")) || null; } catch (e) { db = null; }
+      abrirPanel(false);
+    }
+    initOwner();
+  </script>
+
+  <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

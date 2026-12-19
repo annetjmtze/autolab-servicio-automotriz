@@ -1,0 +1,14 @@
+{
+  "name": "autolab-servicio-automotriz",
+  "version": "1.0.0",
+  "description": "Sitio web de AutoLab Servicio Automotriz: citas por WhatsApp o correo, panel del taller y asistente AutoBot.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
