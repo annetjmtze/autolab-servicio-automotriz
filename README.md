@@ -15,6 +15,10 @@ Hay dos tipos de cuenta. Ambas entran desde el pie de página → "Iniciar sesi�
 - **Administrador** (el taller): ve el panel completo, el resumen, todos los expedientes y citas, y crea las cuentas de los clientes.
 - **Cliente**: ve "Mi cuenta" con **solo** los vehículos y citas que tienen su mismo teléfono, y puede guardar citas directo en la agenda del taller. No puede ver datos de otros clientes ni entrar al panel.
 
+El cliente también puede crear su cuenta solo: en la ventana de "Iniciar sesión" → "Crear cuenta", o marcando "Crear mi cuenta" en el formulario de cita (la cuenta se crea al enviar la solicitud y la cita queda guardada en ella).
+
+Por seguridad, una cuenta creada por el propio cliente queda **pendiente de verificar**: solo ve las citas que él mismo creó. Se verifica sola cuando el administrador marca su cita como "Confirmada" o "Atendida", o con el botón "Verificar" del panel; a partir de ahí ve los vehículos y citas con su teléfono. Así nadie puede ver datos ajenos registrándose con el teléfono de otra persona. Hay un límite de 5 cuentas nuevas por hora por conexión.
+
 El administrador crea, restablece la contraseña o elimina cuentas de cliente en "Cuentas de clientes" dentro del panel (contraseña de cliente: mínimo 8 caracteres; de administrador: mínimo 10).
 
 ## Inicio de sesión

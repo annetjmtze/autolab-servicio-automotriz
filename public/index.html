@@ -779,6 +779,25 @@
           <textarea id="citaNotas" maxlength="500" placeholder="Ej. Hace un ruido metálico al frenar, sobre todo por la mañana. El testigo del motor se enciende al acelerar."></textarea>
         </div>
 
+        <div id="bloqueCuenta" class="card" style="padding: 16px; background: var(--surface-2);" hidden>
+          <label class="check" style="margin: 0; font-size: 0.92rem; text-transform: none; letter-spacing: 0; color: var(--text);">
+            <input type="checkbox" id="citaCrearCuenta" /> Crear mi cuenta para seguir mi cita y el estado de mi vehículo
+          </label>
+          <div id="citaCuentaCampos" hidden style="margin-top: 14px;">
+            <div class="form-row">
+              <div>
+                <label for="citaUsuario">Usuario</label>
+                <input type="text" id="citaUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" />
+              </div>
+              <div>
+                <label for="citaPassword">Contraseña (mínimo 8 caracteres)</label>
+                <input type="password" id="citaPassword" autocomplete="new-password" maxlength="200" />
+              </div>
+            </div>
+            <p class="record-meta">Tu cuenta se crea al enviar la solicitud. Verás tus vehículos cuando el taller confirme tu cita.</p>
+          </div>
+          <p id="citaCuentaError" class="acceso-error" role="alert" hidden></p>
+        </div>
         <details class="vista">
           <summary>Ver cómo se enviará tu mensaje</summary>
           <pre id="vistaMensaje"></pre>
@@ -1034,16 +1053,33 @@
   <dialog id="dlgAcceso" class="acceso" aria-labelledby="accesoTitulo">
     <form id="accesoForm" novalidate>
       <h3 id="accesoTitulo">Iniciar sesión</h3>
-      <p>Clientes: consulta tus vehículos y citas. Taller: entra a tu panel.</p>
-      <label for="accesoUsuario">Usuario</label>
-      <input type="text" id="accesoUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required />
-      <label for="accesoPassword" style="margin-top: 12px;">Contraseña</label>
-      <input type="password" id="accesoPassword" name="password" autocomplete="current-password" maxlength="200" required />
+      <p id="accesoTexto">Clientes: consulta tus vehículos y citas. Taller: entra a tu panel.</p>
+      <div id="modoEntrar">
+        <label for="accesoUsuario">Usuario</label>
+        <input type="text" id="accesoUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" />
+        <label for="accesoPassword" style="margin-top: 12px;">Contraseña</label>
+        <input type="password" id="accesoPassword" name="password" autocomplete="current-password" maxlength="200" />
+      </div>
+      <div id="modoRegistro" hidden>
+        <label for="regNombre">Nombre completo</label>
+        <input type="text" id="regNombre" autocomplete="name" maxlength="80" />
+        <label for="regTelefono" style="margin-top: 12px;">Teléfono (10 dígitos)</label>
+        <input type="tel" id="regTelefono" autocomplete="tel" maxlength="15" />
+        <label for="regUsuario" style="margin-top: 12px;">Usuario</label>
+        <input type="text" id="regUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Ej. juanperez" />
+        <label for="regPassword" style="margin-top: 12px;">Contraseña (mínimo 8 caracteres)</label>
+        <input type="password" id="regPassword" autocomplete="new-password" maxlength="200" />
+        <label for="regPassword2" style="margin-top: 12px;">Repite la contraseña</label>
+        <input type="password" id="regPassword2" autocomplete="new-password" maxlength="200" />
+      </div>
       <p id="accesoError" class="acceso-error" role="alert" hidden></p>
       <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
         <button type="button" class="btn btn-outline" id="accesoCancelar">Cancelar</button>
         <button type="submit" class="btn btn-primary" id="accesoEntrar">Entrar</button>
       </div>
+      <p style="margin: 14px 0 0; text-align: center;">
+        <button type="button" class="link-btn" id="accesoCambiarModo" style="margin: 0; font-size: 0.85rem;">¿Eres cliente y no tienes cuenta? Crear cuenta</button>
+      </p>
     </form>
   </dialog>
   <dialog id="dlgPassword" class="acceso" aria-labelledby="passTitulo">
@@ -1260,8 +1296,10 @@
     }
     btnCorreo.addEventListener("click", ev => {
       if (!citaForm.reportValidity()) { ev.preventDefault(); return; }
+      if (window.autolabEnvioCita && !window.autolabEnvioCita.validar()) { ev.preventDefault(); return; }
       actualizarEnlaceWA();
       mostrarAviso("Gmail");
+      if (window.autolabEnvioCita) window.autolabEnvioCita.guardar();
     });
     citaForm.addEventListener("input", actualizarEnlaceWA);
     citaForm.addEventListener("change", actualizarEnlaceWA);
@@ -1270,8 +1308,10 @@
         ev.preventDefault();
         return;
       }
+      if (window.autolabEnvioCita && !window.autolabEnvioCita.validar()) { ev.preventDefault(); return; }
       actualizarEnlaceWA();
       mostrarAviso("WhatsApp");
+      if (window.autolabEnvioCita) window.autolabEnvioCita.guardar();
     });
     actualizarEnlaceWA();
 
@@ -1512,7 +1552,7 @@
             </div>
             <span class="badge ${esc(claseEstado(est))}">${esc(est)}</span>
           </div>
-          <div class="record-meta">${esc(c.nombre)} · ${esc(c.telefono)} · ${esc(c.auto)}</div>
+          <div class="record-meta">${esc(c.nombre)} · ${esc(c.telefono)} · ${esc(c.auto)}${c.usuario ? ' · <span style="color: var(--red);">Cliente con cuenta (' + esc(c.usuario) + ")</span>" : ""}</div>
           ${(c.placas || c.km || c.desde || (c.sintomas && c.sintomas.length)) ? `<p class="record-meta">${[c.placas ? "Placas: " + esc(c.placas) : "", c.km ? esc(c.km) + " km" : "", (c.sintomas && c.sintomas.length) ? "Presenta: " + c.sintomas.map(esc).join(", ") : "", c.desde ? "Desde: " + esc(c.desde) : ""].filter(Boolean).join(" · ")}</p>` : ""}
           ${c.notas ? `<p class="record-meta" style="color: var(--text);">${esc(c.notas)}</p>` : ""}
           <div class="btn-group" style="justify-content: flex-start;">
@@ -1631,7 +1671,12 @@
       listaCitas.addEventListener("change", async ev => {
         if (ev.target.dataset.action !== "estadoCita") return;
         const id = ev.target.closest(".record-item").dataset.id;
-        try { await stores.citas.patch(id, { estado: ev.target.value }); showToast("Estado de la cita actualizado"); }
+        try {
+          await stores.citas.patch(id, { estado: ev.target.value });
+          const c = citas.find(x => x.id === id);
+          showToast(c && c.usuario && ["Confirmada", "Atendida"].includes(ev.target.value) ? "Cita confirmada y cuenta del cliente verificada" : "Estado de la cita actualizado");
+          dispatchEvent(new Event("autolab:clientes"));
+        }
         catch (e) { showToast("No se pudo actualizar"); }
       });
       listaCitas.addEventListener("click", async ev => {
@@ -1712,12 +1757,58 @@
         if (d.rol === "cliente") entrarCliente(d); else entrarAlPanel(d.usuario);
       }
 
+      /* ---- Crear la cuenta o guardar la cita al enviar el formulario ---- */
+      function prepararCuentaEnCita() {
+        const bloque = $id("bloqueCuenta"), chk = $id("citaCrearCuenta"), campos = $id("citaCuentaCampos"), errC = $id("citaCuentaError");
+        bloque.hidden = false;
+        chk.addEventListener("change", () => {
+          campos.hidden = !chk.checked; errC.hidden = true;
+          if (chk.checked && !$id("citaUsuario").value) $id("citaUsuario").value = sugerirUsuario($id("citaNombre").value);
+          if (chk.checked) $id("citaUsuario").focus();
+        });
+        window.autolabEnvioCita = {
+          validar() {
+            errC.hidden = true;
+            if (rol || !chk.checked) return true;
+            const u = $id("citaUsuario").value.trim(), pw = $id("citaPassword").value;
+            const tel = $id("citaTel").value.replace(/\D/g, "");
+            let m = "";
+            if (tel.length < 10) m = "Para crear tu cuenta escribe tu teléfono a 10 dígitos.";
+            else if (!/^[a-z0-9._-]{3,40}$/i.test(u)) m = "El usuario debe tener de 3 a 40 letras o números, sin espacios.";
+            else if (pw.length < 8) m = "La contraseña de tu cuenta debe tener al menos 8 caracteres.";
+            if (m) { errC.textContent = m; errC.hidden = false; $id(pw.length < 8 && !(/^[a-z0-9._-]{3,40}$/i.test(u) === false) ? "citaPassword" : "citaUsuario").focus(); return false; }
+            return true;
+          },
+          guardar() {
+            const cita = datosCita();
+            const opciones = body => ({ method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json", "X-AutoLab": "1" }, body: JSON.stringify(body) });
+            if (rol === "cliente") {
+              fetch("/api/mis-citas", opciones(cita)).then(r => { if (r.ok) { showToast("Tu cita también quedó guardada en tu cuenta"); cargarMiCuenta(); } }).catch(() => {});
+              return;
+            }
+            if (rol || !chk.checked) return;
+            const body = { nombre: cita.nombre, telefono: cita.telefono, usuario: $id("citaUsuario").value.trim(), password: $id("citaPassword").value, cita };
+            $id("citaPassword").value = "";
+            fetch("/api/registro", opciones(body))
+              .then(async r => {
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) { errC.textContent = "Tu solicitud se envió, pero la cuenta no se creó: " + (d.error || "error"); errC.hidden = false; chk.checked = true; campos.hidden = false; return; }
+                chk.checked = false; campos.hidden = true; bloque.hidden = true;
+                iniciarSegunRol(d);
+                showToast("¡Cuenta creada! Tu cita quedó guardada en tu cuenta");
+              })
+              .catch(() => {});
+          }
+        };
+      }
+
       /* ---- Vista del cliente ---- */
       async function cargarMiCuenta() {
         let d;
         try { d = await llamarApi("GET", "/api/mi-cuenta"); } catch (e) { return; }
         document.getElementById("cuentaSaludo").textContent = "Hola, " + (d.nombre || "cliente");
         document.getElementById("cuentaTelefono").textContent = d.telefono ? "Teléfono registrado: " + d.telefono : "";
+        if (d.telefono && !document.getElementById("citaTel").value) document.getElementById("citaTel").value = d.telefono;
         const vehs = d.expedientes || [], cts = [...(d.citas || [])].sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
         document.getElementById("misVehiculos").innerHTML = vehs.length ? vehs.map(e => `
           <article class="record-item">
@@ -1729,7 +1820,7 @@
               <span class="badge">${esc(e.estado)}</span>
             </div>
             ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
-          </article>`).join("") : '<div class="empty-state">Aún no tienes vehículos registrados en el taller.</div>';
+          </article>`).join("") : '<div class="empty-state">' + (d.verificado ? "Aún no tienes vehículos registrados en el taller." : "Tu cuenta está pendiente de verificar. Cuando el taller confirme tu cita, aquí verás el estado de tu vehículo.") + '</div>';
         document.getElementById("misCitas").innerHTML = cts.length ? cts.map(c => `
           <article class="record-item">
             <div class="record-top">
@@ -1744,7 +1835,9 @@
       function entrarCliente(d) {
         api = true;
         rol = "cliente";
-        for (const id of ["micuenta", "cuentaDivider", "navCuenta", "btnCitaCliente"]) document.getElementById(id).hidden = false;
+        for (const id of ["micuenta", "cuentaDivider", "navCuenta"]) document.getElementById(id).hidden = false;
+        document.getElementById("bloqueCuenta").hidden = true;
+        if (d.nombre && !document.getElementById("citaNombre").value) document.getElementById("citaNombre").value = d.nombre;
         cargarMiCuenta();
         setInterval(() => { if (!document.hidden) cargarMiCuenta(); }, 30000);
         addEventListener("focus", cargarMiCuenta);
@@ -1783,9 +1876,11 @@
                   <div class="record-title">${esc(c.nombre || c.usuario)}</div>
                   <div class="record-meta">Usuario: ${esc(c.usuario)} · ${esc(c.telefono)}</div>
                 </div>
-                <span class="badge">${plural(nV, "vehículo", "vehículos")} · ${plural(nC, "cita", "citas")}</span>
+                <span class="badge${c.verificado ? "" : " cancelada"}">${c.verificado ? plural(nV, "vehículo", "vehículos") + " · " + plural(nC, "cita", "citas") : "Pendiente de verificar"}</span>
               </div>
+              ${c.verificado ? "" : '<p class="record-meta">Se registró solo. Se verifica al confirmar su cita, o verifícalo tú si ya comprobaste que el teléfono es suyo.</p>'}
               <div class="btn-group" style="justify-content: flex-start;">
+                ${c.verificado ? "" : '<button type="button" class="btn btn-primary btn-sm" data-action="verificarCli">Verificar</button>'}
                 <button type="button" class="btn btn-outline btn-sm" data-action="resetCli">Nueva contraseña</button>
                 <button type="button" class="btn btn-outline btn-sm" data-action="borrarCli">Eliminar cuenta</button>
               </div>
@@ -1794,6 +1889,7 @@
         }
         cargar();
         setInterval(() => { if (!document.hidden) cargar(); }, 30000);
+        addEventListener("autolab:clientes", cargar);
         formC.addEventListener("submit", async ev => {
           ev.preventDefault();
           errC.hidden = true;
@@ -1830,6 +1926,11 @@
             document.getElementById("resetTexto").textContent = "Cliente: " + u + ". Se cerrarán sus sesiones abiertas.";
             dlgR.showModal(); document.getElementById("resetPassword").focus();
           }
+          if (ev.target.closest('[data-action="verificarCli"]')) {
+            try { await llamarApi("PATCH", "/api/usuarios/" + encodeURIComponent(u), { verificado: true }); showToast("Cliente verificado"); cargar(); }
+            catch (e) { showToast(e.message); }
+            return;
+          }
           if (ev.target.closest('[data-action="borrarCli"]')) {
             if (!confirm("¿Eliminar la cuenta de " + u + "? Sus expedientes y citas se conservan.")) return;
             try { await llamarApi("DELETE", "/api/usuarios/" + encodeURIComponent(u)); showToast("Cuenta eliminada"); cargar(); }
@@ -1843,20 +1944,58 @@
         .then(r => {
           if (r.status === 404 || !(r.headers.get("content-type") || "").includes("json")) return null;  // sin servidor: no hay panel
           btn.hidden = false;
+          prepararCuentaEnCita();
           return r.ok ? r.json() : null;
         })
         .then(d => { if (d && d.usuario) iniciarSegunRol(d); })
         .catch(() => {});
 
+      // Modo entrar / crear cuenta en la misma ventana
+      let registrando = false;
+      const $id = id => document.getElementById(id);
+      function modoAcceso(reg) {
+        registrando = reg;
+        $id("modoEntrar").hidden = reg; $id("modoRegistro").hidden = !reg;
+        $id("accesoTitulo").textContent = reg ? "Crear cuenta de cliente" : "Iniciar sesión";
+        $id("accesoTexto").textContent = reg ? "Con tu cuenta puedes guardar citas y ver el estado de tu vehículo." : "Clientes: consulta tus vehículos y citas. Taller: entra a tu panel.";
+        entrar.textContent = reg ? "Crear cuenta" : "Entrar";
+        $id("accesoCambiarModo").textContent = reg ? "Ya tengo cuenta, iniciar sesión" : "¿Eres cliente y no tienes cuenta? Crear cuenta";
+        err.hidden = true;
+        (reg ? $id("regNombre") : usuario).focus();
+      }
+      $id("accesoCambiarModo").addEventListener("click", () => modoAcceso(!registrando));
+      const sugerirUsuario = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 20);
+      $id("regNombre").addEventListener("input", () => { if (!$id("regUsuario").dataset.tocado) $id("regUsuario").value = sugerirUsuario($id("regNombre").value); });
+      $id("regUsuario").addEventListener("input", () => { $id("regUsuario").dataset.tocado = "1"; });
+
       btn.addEventListener("click", () => {
         err.hidden = true; form.reset();
-        dlg.showModal(); usuario.focus();
+        dlg.showModal(); modoAcceso(false);
       });
       document.getElementById("accesoCancelar").addEventListener("click", () => dlg.close());
       form.addEventListener("submit", async ev => {
         ev.preventDefault();
         err.hidden = true;
-        if (!usuario.value.trim() || !pass.value) { err.textContent = "Escribe tu usuario y contraseña."; err.hidden = false; return; }
+        const fallo = m => { err.textContent = m; err.hidden = false; };
+        if (registrando) {
+          const v = id => $id(id).value;
+          if (v("regNombre").trim().length < 2) return fallo("Escribe tu nombre.");
+          if (v("regTelefono").replace(/\D/g, "").length < 10) return fallo("Escribe tu teléfono a 10 dígitos.");
+          if (!/^[a-z0-9._-]{3,40}$/i.test(v("regUsuario").trim())) return fallo("El usuario debe tener de 3 a 40 letras o números, sin espacios.");
+          if (v("regPassword").length < 8) return fallo("La contraseña debe tener al menos 8 caracteres.");
+          if (v("regPassword") !== v("regPassword2")) return fallo("Las contraseñas no coinciden.");
+          entrar.disabled = true; entrar.textContent = "Creando…";
+          try {
+            const d = await llamarApi("POST", "/api/registro", { nombre: v("regNombre").trim(), telefono: v("regTelefono").trim(), usuario: v("regUsuario").trim(), password: v("regPassword") });
+            form.reset(); dlg.close();
+            iniciarSegunRol(d);
+            showToast("¡Cuenta creada! Bienvenido, " + (d.nombre || d.usuario));
+            location.hash = "#micuenta";
+          } catch (e) { fallo(e.message || "No se pudo crear la cuenta"); }
+          finally { entrar.disabled = false; entrar.textContent = "Crear cuenta"; }
+          return;
+        }
+        if (!usuario.value.trim() || !pass.value) return fallo("Escribe tu usuario y contraseña.");
         entrar.disabled = true; entrar.textContent = "Entrando…";
         try {
           const d = await llamarApi("POST", "/api/login", { usuario: usuario.value, password: pass.value });

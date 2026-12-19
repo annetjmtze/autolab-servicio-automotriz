@@ -141,6 +141,16 @@ function registrarFallo(ip) {
   intentos.set(ip, r);
 }
 
+/* ---------------- Límite de registros por conexión (5 por hora) ---------------- */
+const registros = new Map();
+function contarRegistro(ip) {
+  const ahora = Date.now();
+  const lista = (registros.get(ip) || []).filter(t => ahora - t < 3600e3);
+  lista.push(ahora);
+  registros.set(ip, lista);
+  if (lista.length >= 5) intentos.set("reg:" + ip, { fallos: 0, bloqueadoHasta: ahora + 3600e3 });
+}
+
 /* ---------------- Validación de datos ---------------- */
 const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
 const ESTADOS_CITA = ["Agendada", "Confirmada", "Atendida", "Cancelada", "No asistió"];
@@ -165,6 +175,21 @@ function limpiar(col, cuerpo, parcial) {
     out[k] = f(cuerpo[k]);
   }
   return out;
+}
+const digitos = t => String(t || "").replace(/\D/g, "").slice(-10);
+async function validarCliente(b) {
+  const usuario = String(b.usuario || "").trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return { error: "El usuario debe tener de 3 a 40 letras, números, punto, guion o guion bajo" };
+  if (db.usuarios.some(u => u.usuario === usuario)) return { error: "Ese usuario ya existe, elige otro", status: 409 };
+  const nombre = String(b.nombre || "").slice(0, 80).trim();
+  if (nombre.length < 2) return { error: "Escribe tu nombre" };
+  const telefono = String(b.telefono || "").slice(0, 20).trim();
+  if (digitos(telefono).length !== 10) return { error: "Escribe el teléfono a 10 dígitos" };
+  if (db.usuarios.some(u => u.rol === "cliente" && digitos(u.telefono) === digitos(telefono)))
+    return { error: "Ya existe una cuenta con ese teléfono. Inicia sesión o pide al taller que te ayude.", status: 409 };
+  const pw = String(b.password || "");
+  if (pw.length < 8 || pw.length > 200) return { error: "La contraseña debe tener al menos 8 caracteres" };
+  return { usuario, nombre, telefono, hash: await hashPassword(pw) };
 }
 const idValido = id => typeof id === "string" && /^[a-z0-9]{6,40}$/i.test(id);
 const nuevoId = () => Date.now().toString(36) + crypto.randomBytes(5).toString("hex");
@@ -226,6 +251,29 @@ async function api(req, res, ruta) {
     return json(res, 200, { usuario: u.usuario, rol: u.rol || "admin", nombre: u.nombre || "" }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
   }
 
+  /* ----- Registro de clientes (público) ----- */
+  if (ruta === "/api/registro" && metodo === "POST") {
+    const ip = ipDe(req);
+    const min = bloqueado("reg:" + ip);
+    if (min) return json(res, 429, { error: "Se crearon demasiadas cuentas desde esta conexión. Intenta en " + min + " min." });
+    const b = await leerCuerpo(req, 16 * 1024);
+    const datos = await validarCliente(b);
+    if (datos.error) return json(res, datos.status || 400, { error: datos.error });
+    const u = { ...datos, rol: "cliente", verificado: false, origen: "registro", creado: new Date().toISOString() };
+    db.usuarios.push(u);
+    if (b.cita && typeof b.cita === "object") {
+      const cita = { ...limpiar("citas", b.cita, false), id: nuevoId() };
+      if (cita.fecha && cita.hora) {
+        Object.assign(cita, { nombre: u.nombre, telefono: u.telefono, usuario: u.usuario, estado: "Agendada", origen: "cliente", creado: new Date().toISOString() });
+        db.citas.unshift(cita);
+      }
+    }
+    await guardar();
+    contarRegistro(ip);
+    const token = crearSesion(u);
+    return json(res, 201, { usuario: u.usuario, rol: "cliente", nombre: u.nombre }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
+  }
+
   const s = sesionDe(req);
   if (ruta === "/api/sesion" && metodo === "GET") {
     if (!s) return json(res, 200, { usuario: null });
@@ -253,14 +301,16 @@ async function api(req, res, ruta) {
   }
 
   /* ----- Cuenta de cliente: solo ve lo que coincide con su teléfono ----- */
-  const digitos = t => String(t || "").replace(/\D/g, "").slice(-10);
   if (ruta === "/api/mi-cuenta" && metodo === "GET") {
     const u = db.usuarios.find(x => x.usuario === s.usuario);
     const tel = digitos(u && u.telefono);
-    const mios = arr => (tel.length === 10 ? arr.filter(x => digitos(x.telefono) === tel) : []);
+    // Una cuenta creada por el propio cliente se verifica cuando el taller confirma su cita;
+    // antes de eso solo ve las citas que él mismo creó (nadie puede ver datos ajenos registrándose con otro teléfono).
+    const verificado = !!u && u.verificado !== false;
+    const mios = arr => verificado && tel.length === 10 ? arr.filter(x => digitos(x.telefono) === tel || x.usuario === s.usuario) : arr.filter(x => x.usuario === s.usuario);
     return json(res, 200, {
-      nombre: (u && u.nombre) || "", telefono: (u && u.telefono) || "",
-      expedientes: mios(db.expedientes).map(({ id, vehiculo, anio, placas, km, estado, notas, creado }) => ({ id, vehiculo, anio, placas, km, estado, notas, creado })),
+      nombre: (u && u.nombre) || "", telefono: (u && u.telefono) || "", verificado,
+      expedientes: (verificado ? mios(db.expedientes) : []).map(({ id, vehiculo, anio, placas, km, estado, notas, creado }) => ({ id, vehiculo, anio, placas, km, estado, notas, creado })),
       citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas }))
     });
   }
@@ -272,6 +322,7 @@ async function api(req, res, ruta) {
     cita.telefono = (u && u.telefono) || cita.telefono;
     cita.estado = "Agendada";
     cita.origen = "cliente";
+    cita.usuario = s.usuario;
     cita.creado = new Date().toISOString();
     if (!cita.fecha || !cita.hora) return json(res, 400, { error: "Indica la fecha y la hora" });
     db.citas.unshift(cita);
@@ -283,20 +334,14 @@ async function api(req, res, ruta) {
   if (s.rol !== "admin") return json(res, 403, { error: "No tienes permiso para esto" });
 
   if (ruta === "/api/usuarios" && metodo === "GET") {
-    return json(res, 200, db.usuarios.filter(u => u.rol === "cliente").map(({ usuario, nombre, telefono, creado }) => ({ usuario, nombre, telefono, creado })));
+    return json(res, 200, db.usuarios.filter(u => u.rol === "cliente").map(({ usuario, nombre, telefono, creado, verificado, origen }) => ({ usuario, nombre, telefono, creado, verificado: verificado !== false, origen: origen || "taller" })));
   }
   if (ruta === "/api/usuarios" && metodo === "POST") {
-    const b = await leerCuerpo(req, 4096);
-    const usuario = String(b.usuario || "").trim().toLowerCase();
-    if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return json(res, 400, { error: "El usuario debe tener de 3 a 40 letras, números, punto, guion o guion bajo" });
-    if (db.usuarios.some(u => u.usuario === usuario)) return json(res, 409, { error: "Ese usuario ya existe" });
-    const pw = String(b.password || "");
-    if (pw.length < 8 || pw.length > 200) return json(res, 400, { error: "La contraseña del cliente debe tener al menos 8 caracteres" });
-    const telefono = txt(20)(b.telefono);
-    if (digitos(telefono).length !== 10) return json(res, 400, { error: "Escribe el teléfono del cliente a 10 dígitos" });
-    db.usuarios.push({ usuario, rol: "cliente", nombre: txt(80)(b.nombre), telefono, hash: await hashPassword(pw), creado: new Date().toISOString() });
+    const datos = await validarCliente(await leerCuerpo(req, 4096));
+    if (datos.error) return json(res, datos.status || 400, { error: datos.error });
+    db.usuarios.push({ ...datos, rol: "cliente", verificado: true, origen: "taller", creado: new Date().toISOString() });
     await guardar();
-    return json(res, 201, { usuario });
+    return json(res, 201, { usuario: datos.usuario });
   }
   const mu = ruta.match(/^\/api\/usuarios\/([a-z0-9._-]{3,40})$/);
   if (mu) {
@@ -305,6 +350,7 @@ async function api(req, res, ruta) {
     if (metodo === "PATCH") {
       const b = await leerCuerpo(req, 4096);
       if ("nombre" in b) u.nombre = txt(80)(b.nombre);
+      if (b.verificado === true) u.verificado = true;
       if ("telefono" in b) {
         if (digitos(b.telefono).length !== 10) return json(res, 400, { error: "Escribe el teléfono del cliente a 10 dígitos" });
         u.telefono = txt(20)(b.telefono);
@@ -358,6 +404,11 @@ async function api(req, res, ruta) {
       if (i < 0) return json(res, 404, { error: "No existe" });
       if (metodo === "PATCH") {
         db[col][i] = { ...db[col][i], ...limpiar(col, await leerCuerpo(req), true) };
+        const it = db[col][i];
+        if (col === "citas" && it.usuario && ["Confirmada", "Atendida"].includes(it.estado)) {
+          const cli = db.usuarios.find(x => x.usuario === it.usuario && x.rol === "cliente");
+          if (cli && cli.verificado === false) { cli.verificado = true; cli.verificadoPor = "cita " + it.id; }
+        }
         await guardar();
         return json(res, 200, db[col][i]);
       }

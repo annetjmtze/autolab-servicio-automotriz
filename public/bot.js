@@ -159,7 +159,7 @@
     { k: ["humano", "persona", "asesor", "mecanico", "hablar con", "encargado", "alguien"],
       a: "Claro, puedes hablar directamente con el taller por WhatsApp o llamada al " + TEL + ".", acts: [A_WA, A_TEL] },
     { k: ["cuenta", "registrar", "registro", "contrasena", "login", "sesion", "usuario"],
-      a: "Por ahora no necesitas crear una cuenta. Para pedir una cita solo llena el formulario con tus datos y envíalo por WhatsApp o correo.", acts: [A_CITA] },
+      a: "Puedes crear tu cuenta de dos formas:\n• Al pedir tu cita, marca “Crear mi cuenta” en el formulario.\n• En el pie de la página, en “Iniciar sesión”, elige “Crear cuenta”.\nCon tu cuenta ves tus citas, y cuando el taller confirme tu cita, también el estado de tu vehículo. La cuenta es opcional: puedes pedir tu cita sin ella.", acts: [A_CITA] },
     { k: ["confirm", "confirmada", "confirmacion", "ya quedo", "quedo mi cita"],
       a: "Tu cita no queda confirmada al enviar el formulario. Queda confirmada hasta que el taller la revise y te mande la confirmación por WhatsApp o correo.", acts: [A_WA] },
     { k: ["cita", "agendar", "agenda", "reservar", "reserva", "apartar", "programar", "turno"],
