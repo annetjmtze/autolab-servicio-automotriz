@@ -637,6 +637,7 @@
         <a href="#opiniones">Opiniones</a>
         <a href="#ubicacion">Ubicación y horario</a>
         <a href="#panel" id="navPanel" hidden>Panel del taller</a>
+        <a href="#micuenta" id="navCuenta" hidden>Mi cuenta</a>
       </nav>
     </div>
   </header>
@@ -787,6 +788,7 @@
           <a id="btnWhatsappCita" class="btn btn-primary" href="https://wa.me/524522527996">Enviar solicitud por WhatsApp</a>
           <a id="btnCorreoCita" class="btn btn-outline" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=autolabservices05@gmail.com">Enviar por correo</a>
           <button type="submit" id="btnGuardarCita" class="btn btn-outline" hidden>Guardar en agenda</button>
+          <button type="button" id="btnCitaCliente" class="btn btn-outline" hidden>Guardar en mi cuenta</button>
         </div>
         <p class="record-meta">Correo del taller: autolabservices05@gmail.com</p>
         <div id="avisoCita" class="aviso" role="status" hidden></div>
@@ -795,6 +797,31 @@
   </section>
 
   <!-- Panel del taller (solo propietario) -->
+  <div class="divider" id="cuentaDivider" hidden></div>
+  <section id="micuenta" class="container" hidden>
+    <div class="section-header">
+      <div class="eyebrow">Mi cuenta</div>
+      <h2 id="cuentaSaludo">Hola</h2>
+      <p>Aquí ves el estado de tus vehículos en el taller y tus citas. Solo tú puedes ver esta información.</p>
+    </div>
+    <div class="panel-tools">
+      <button type="button" class="btn btn-outline btn-sm" id="btnPasswordCliente">Cambiar contraseña</button>
+      <button type="button" class="btn btn-outline btn-sm" id="btnSalirCliente">Cerrar sesión</button>
+      <span class="record-meta" id="cuentaTelefono" style="align-self: center;"></span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3 class="sub-title">Mis vehículos</h3>
+        <div id="misVehiculos" class="records-list"></div>
+      </div>
+      <div>
+        <h3 class="sub-title">Mis citas</h3>
+        <div id="misCitas" class="records-list"></div>
+        <a href="#citas" class="btn btn-primary" style="margin-top: 14px;">Agendar otra cita</a>
+      </div>
+    </div>
+  </section>
+
   <div class="divider" id="panelDivider" hidden></div>
   <section id="panel" class="container" hidden>
     <div class="section-header">
@@ -893,6 +920,45 @@
       </div>
     </div>
 
+    <h3 class="sub-title" style="margin-top: 48px;">Cuentas de clientes</h3>
+    <p class="record-meta" style="margin-bottom: 16px;">El cliente entra con su usuario y ve solo los expedientes y citas que tienen su mismo teléfono.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 16px;">Nuevo cliente</h3>
+        <form id="clienteForm" autocomplete="off">
+          <div class="form-row">
+            <div>
+              <label for="cliNombre">Nombre</label>
+              <input type="text" id="cliNombre" maxlength="80" placeholder="Ej. Juan Pérez" required />
+            </div>
+            <div>
+              <label for="cliTelefono">Teléfono (10 dígitos)</label>
+              <input type="tel" id="cliTelefono" maxlength="15" placeholder="Ej. 4521234567" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="cliUsuario">Usuario</label>
+              <input type="text" id="cliUsuario" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="Ej. juanperez" required />
+            </div>
+            <div>
+              <label for="cliPassword">Contraseña inicial</label>
+              <input type="password" id="cliPassword" autocomplete="new-password" minlength="8" maxlength="200" required />
+            </div>
+          </div>
+          <p id="cliError" class="acceso-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary">Crear cuenta de cliente</button>
+        </form>
+      </div>
+      <div>
+        <div class="toolbar">
+          <span class="record-meta">Clientes con cuenta</span>
+          <span id="contadorClientes" class="record-meta">0 clientes</span>
+        </div>
+        <div id="listaClientes" class="records-list"></div>
+      </div>
+    </div>
+
     <h3 class="sub-title" style="margin-top: 48px;">Agenda de citas</h3>
     <p class="record-meta" style="margin-bottom: 16px;">Cuando un cliente te envíe su solicitud por WhatsApp, captura sus datos en el formulario de “Programa tu cita” y pulsa “Guardar en agenda”.</p>
     <div class="toolbar">
@@ -963,12 +1029,12 @@
   </section>
   <footer>
     <p>&copy; <span id="year"></span> AutoLab Servicio Automotriz — Tel: 452 252 7996</p>
-    <button type="button" class="link-btn" id="btnAcceso" hidden>Acceso del taller</button>
+    <button type="button" class="link-btn" id="btnAcceso" hidden>Iniciar sesión (clientes y taller)</button>
   </footer>
   <dialog id="dlgAcceso" class="acceso" aria-labelledby="accesoTitulo">
     <form id="accesoForm" novalidate>
-      <h3 id="accesoTitulo">Acceso del taller</h3>
-      <p>Entra con el usuario y la contraseña del taller.</p>
+      <h3 id="accesoTitulo">Iniciar sesión</h3>
+      <p>Clientes: consulta tus vehículos y citas. Taller: entra a tu panel.</p>
       <label for="accesoUsuario">Usuario</label>
       <input type="text" id="accesoUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required />
       <label for="accesoPassword" style="margin-top: 12px;">Contraseña</label>
@@ -983,7 +1049,7 @@
   <dialog id="dlgPassword" class="acceso" aria-labelledby="passTitulo">
     <form id="passForm" novalidate>
       <h3 id="passTitulo">Cambiar contraseña</h3>
-      <p>Usa al menos 10 caracteres. Las demás sesiones abiertas se cerrarán.</p>
+      <p id="passAyuda">Usa al menos 10 caracteres. Las demás sesiones abiertas se cerrarán.</p>
       <label for="passActual">Contraseña actual</label>
       <input type="password" id="passActual" autocomplete="current-password" maxlength="200" required />
       <label for="passNueva" style="margin-top: 12px;">Nueva contraseña</label>
@@ -993,6 +1059,20 @@
       <p id="passError" class="acceso-error" role="alert" hidden></p>
       <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
         <button type="button" class="btn btn-outline" id="passCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgResetCli" class="acceso" aria-labelledby="resetTitulo">
+    <form id="resetForm" novalidate>
+      <h3 id="resetTitulo">Nueva contraseña del cliente</h3>
+      <p id="resetTexto">Se cerrarán las sesiones abiertas de este cliente.</p>
+      <label for="resetPassword">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input type="password" id="resetPassword" autocomplete="new-password" minlength="8" maxlength="200" required />
+      <p id="resetError" class="acceso-error" role="alert" hidden></p>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
+        <button type="button" class="btn btn-outline" id="resetCancelar">Cancelar</button>
         <button type="submit" class="btn btn-primary">Guardar</button>
       </div>
     </form>
@@ -1619,10 +1699,143 @@
       const err = document.getElementById("accesoError");
       const entrar = document.getElementById("accesoEntrar");
 
+      let rol = null;
       function entrarAlPanel(nombre) {
         api = true;
-        document.getElementById("sesionUsuario").textContent = "Sesión: " + nombre;
+        rol = "admin";
+        document.getElementById("sesionUsuario").textContent = "Sesión: " + nombre + " (administrador)";
         abrirPanel(true);
+        initClientesAdmin();
+      }
+      function iniciarSegunRol(d) {
+        btn.hidden = true;
+        if (d.rol === "cliente") entrarCliente(d); else entrarAlPanel(d.usuario);
+      }
+
+      /* ---- Vista del cliente ---- */
+      async function cargarMiCuenta() {
+        let d;
+        try { d = await llamarApi("GET", "/api/mi-cuenta"); } catch (e) { return; }
+        document.getElementById("cuentaSaludo").textContent = "Hola, " + (d.nombre || "cliente");
+        document.getElementById("cuentaTelefono").textContent = d.telefono ? "Teléfono registrado: " + d.telefono : "";
+        const vehs = d.expedientes || [], cts = [...(d.citas || [])].sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+        document.getElementById("misVehiculos").innerHTML = vehs.length ? vehs.map(e => `
+          <article class="record-item">
+            <div class="record-top">
+              <div>
+                <div class="record-title">${esc(e.vehiculo)} ${esc(e.anio)}</div>
+                <div class="record-meta">Placas: ${esc(e.placas)}${e.km ? " · " + Number(e.km).toLocaleString("es-MX") + " km" : ""}</div>
+              </div>
+              <span class="badge">${esc(e.estado)}</span>
+            </div>
+            ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
+          </article>`).join("") : '<div class="empty-state">Aún no tienes vehículos registrados en el taller.</div>';
+        document.getElementById("misCitas").innerHTML = cts.length ? cts.map(c => `
+          <article class="record-item">
+            <div class="record-top">
+              <div>
+                <div class="record-title">${esc(c.servicio)}</div>
+                <div class="record-meta">${esc(fmtFecha(c.fecha))} · ${esc(c.hora)} h${c.auto ? " · " + esc(c.auto) : ""}</div>
+              </div>
+              <span class="badge ${esc(String(c.estado || "Agendada").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-"))}">${esc(c.estado || "Agendada")}</span>
+            </div>
+          </article>`).join("") : '<div class="empty-state">No tienes citas registradas.</div>';
+      }
+      function entrarCliente(d) {
+        api = true;
+        rol = "cliente";
+        for (const id of ["micuenta", "cuentaDivider", "navCuenta", "btnCitaCliente"]) document.getElementById(id).hidden = false;
+        cargarMiCuenta();
+        setInterval(() => { if (!document.hidden) cargarMiCuenta(); }, 30000);
+        addEventListener("focus", cargarMiCuenta);
+      }
+      document.getElementById("btnCitaCliente").addEventListener("click", async () => {
+        if (!citaForm.reportValidity()) return;
+        try {
+          await llamarApi("POST", "/api/mis-citas", datosCita());
+          citaForm.reset(); actualizarEnlaceWA();
+          showToast("Cita guardada. El taller te confirmará la fecha.");
+          await cargarMiCuenta();
+          document.getElementById("micuenta").scrollIntoView({ behavior: "smooth" });
+        } catch (e) { showToast(e.message); }
+      });
+
+      /* ---- Administración de cuentas de clientes ---- */
+      let clientesListo = false;
+      async function initClientesAdmin() {
+        if (clientesListo) return;
+        clientesListo = true;
+        const lista = document.getElementById("listaClientes");
+        const formC = document.getElementById("clienteForm");
+        const errC = document.getElementById("cliError");
+        let clientes = [];
+        async function cargar() {
+          try { clientes = await llamarApi("GET", "/api/usuarios"); } catch (e) { return; }
+          document.getElementById("contadorClientes").textContent = plural(clientes.length, "cliente", "clientes");
+          lista.innerHTML = clientes.length ? clientes.map(c => {
+            const tel = String(c.telefono || "").replace(/\D/g, "").slice(-10);
+            const nV = expedientes.filter(e => String(e.telefono || "").replace(/\D/g, "").slice(-10) === tel).length;
+            const nC = citas.filter(x => String(x.telefono || "").replace(/\D/g, "").slice(-10) === tel).length;
+            return `
+            <article class="record-item" data-usuario="${esc(c.usuario)}">
+              <div class="record-top">
+                <div>
+                  <div class="record-title">${esc(c.nombre || c.usuario)}</div>
+                  <div class="record-meta">Usuario: ${esc(c.usuario)} · ${esc(c.telefono)}</div>
+                </div>
+                <span class="badge">${plural(nV, "vehículo", "vehículos")} · ${plural(nC, "cita", "citas")}</span>
+              </div>
+              <div class="btn-group" style="justify-content: flex-start;">
+                <button type="button" class="btn btn-outline btn-sm" data-action="resetCli">Nueva contraseña</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="borrarCli">Eliminar cuenta</button>
+              </div>
+            </article>`;
+          }).join("") : '<div class="empty-state">Aún no hay clientes con cuenta.</div>';
+        }
+        cargar();
+        setInterval(() => { if (!document.hidden) cargar(); }, 30000);
+        formC.addEventListener("submit", async ev => {
+          ev.preventDefault();
+          errC.hidden = true;
+          const v = id => document.getElementById(id).value;
+          if (!formC.reportValidity()) return;
+          try {
+            await llamarApi("POST", "/api/usuarios", { nombre: v("cliNombre").trim(), telefono: v("cliTelefono").trim(), usuario: v("cliUsuario").trim(), password: v("cliPassword") });
+            formC.reset();
+            showToast("Cuenta de cliente creada");
+            cargar();
+          } catch (e) { errC.textContent = e.message; errC.hidden = false; }
+        });
+        const dlgR = document.getElementById("dlgResetCli");
+        const formR = document.getElementById("resetForm");
+        const errR = document.getElementById("resetError");
+        let resetUsuario = null;
+        document.getElementById("resetCancelar").addEventListener("click", () => dlgR.close());
+        formR.addEventListener("submit", async ev => {
+          ev.preventDefault();
+          const pw = document.getElementById("resetPassword").value;
+          if (pw.length < 8) { errR.textContent = "Usa al menos 8 caracteres."; errR.hidden = false; return; }
+          try {
+            await llamarApi("PATCH", "/api/usuarios/" + encodeURIComponent(resetUsuario), { password: pw });
+            formR.reset(); dlgR.close();
+            showToast("Contraseña del cliente actualizada");
+          } catch (e) { errR.textContent = e.message; errR.hidden = false; }
+        });
+        lista.addEventListener("click", async ev => {
+          const item = ev.target.closest(".record-item");
+          if (!item) return;
+          const u = item.dataset.usuario;
+          if (ev.target.closest('[data-action="resetCli"]')) {
+            resetUsuario = u; errR.hidden = true; formR.reset();
+            document.getElementById("resetTexto").textContent = "Cliente: " + u + ". Se cerrarán sus sesiones abiertas.";
+            dlgR.showModal(); document.getElementById("resetPassword").focus();
+          }
+          if (ev.target.closest('[data-action="borrarCli"]')) {
+            if (!confirm("¿Eliminar la cuenta de " + u + "? Sus expedientes y citas se conservan.")) return;
+            try { await llamarApi("DELETE", "/api/usuarios/" + encodeURIComponent(u)); showToast("Cuenta eliminada"); cargar(); }
+            catch (e) { showToast(e.message); }
+          }
+        });
       }
 
       // ¿Ya hay sesión abierta en este navegador?
@@ -1632,7 +1845,7 @@
           btn.hidden = false;
           return r.ok ? r.json() : null;
         })
-        .then(d => { if (d && d.usuario) entrarAlPanel(d.usuario); })
+        .then(d => { if (d && d.usuario) iniciarSegunRol(d); })
         .catch(() => {});
 
       btn.addEventListener("click", () => {
@@ -1649,9 +1862,9 @@
           const d = await llamarApi("POST", "/api/login", { usuario: usuario.value, password: pass.value });
           pass.value = "";
           dlg.close();
-          entrarAlPanel(d.usuario);
-          showToast("Bienvenido al panel del taller");
-          location.hash = "#panel";
+          iniciarSegunRol(d);
+          showToast(d.rol === "cliente" ? "Bienvenido, " + (d.nombre || d.usuario) : "Bienvenido al panel del taller");
+          location.hash = d.rol === "cliente" ? "#micuenta" : "#panel";
         } catch (e) {
           err.textContent = e.message || "No se pudo iniciar sesión";
           err.hidden = false;
@@ -1659,24 +1872,34 @@
         } finally { entrar.disabled = false; entrar.textContent = "Entrar"; }
       });
 
-      document.getElementById("btnSalir").addEventListener("click", async () => {
+      const salir = async () => {
         try { await llamarApi("POST", "/api/logout"); } catch (e) {}
         location.hash = "";
         location.reload();
-      });
+      };
+      document.getElementById("btnSalir").addEventListener("click", salir);
+      document.getElementById("btnSalirCliente").addEventListener("click", salir);
 
       // Cambiar contraseña
       const dlgP = document.getElementById("dlgPassword");
       const formP = document.getElementById("passForm");
       const errP = document.getElementById("passError");
-      document.getElementById("btnPassword").addEventListener("click", () => { errP.hidden = true; formP.reset(); dlgP.showModal(); document.getElementById("passActual").focus(); });
+      const abrirCambio = () => {
+        const min = rol === "cliente" ? 8 : 10;
+        document.getElementById("passAyuda").textContent = "Usa al menos " + min + " caracteres. Las demás sesiones abiertas se cerrarán.";
+        document.getElementById("passNueva").minLength = min; document.getElementById("passNueva2").minLength = min;
+        errP.hidden = true; formP.reset(); dlgP.showModal(); document.getElementById("passActual").focus();
+      };
+      document.getElementById("btnPassword").addEventListener("click", abrirCambio);
+      document.getElementById("btnPasswordCliente").addEventListener("click", abrirCambio);
       document.getElementById("passCancelar").addEventListener("click", () => dlgP.close());
       formP.addEventListener("submit", async ev => {
         ev.preventDefault();
         const actual = document.getElementById("passActual").value;
         const nueva = document.getElementById("passNueva").value;
         const fallo = m => { errP.textContent = m; errP.hidden = false; };
-        if (nueva.length < 10) return fallo("La nueva contraseña debe tener al menos 10 caracteres.");
+        const min = rol === "cliente" ? 8 : 10;
+        if (nueva.length < min) return fallo("La nueva contraseña debe tener al menos " + min + " caracteres.");
         if (nueva !== document.getElementById("passNueva2").value) return fallo("Las contraseñas nuevas no coinciden.");
         try {
           await llamarApi("POST", "/api/password", { actual, nueva });

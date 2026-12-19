@@ -8,6 +8,15 @@ Sitio web para el taller AutoLab (Uruapan, Michoacán).
 - **Resumen del administrador:** total de citas agendadas, citas de hoy y de los próximos 7 días, citas atendidas, expedientes, vehículos en el taller y listos para entregar, vehículos por estado y próximas citas.
 - **Administración completa:** editar y eliminar expedientes y citas, estados de cita (Agendada, Confirmada, Atendida, Cancelada, No asistió), búsqueda y filtros, y crear un expediente a partir de una cita.
 
+## Cuentas
+
+Hay dos tipos de cuenta. Ambas entran desde el pie de página → "Iniciar sesión (clientes y taller)".
+
+- **Administrador** (el taller): ve el panel completo, el resumen, todos los expedientes y citas, y crea las cuentas de los clientes.
+- **Cliente**: ve "Mi cuenta" con **solo** los vehículos y citas que tienen su mismo teléfono, y puede guardar citas directo en la agenda del taller. No puede ver datos de otros clientes ni entrar al panel.
+
+El administrador crea, restablece la contraseña o elimina cuentas de cliente en "Cuentas de clientes" dentro del panel (contraseña de cliente: mínimo 8 caracteres; de administrador: mínimo 10).
+
 ## Inicio de sesión
 
 | Variable | Para qué sirve |

@@ -34,7 +34,7 @@ function cargar() {
   try {
     const d = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
     db = {
-      usuarios: Array.isArray(d.usuarios) ? d.usuarios : [],
+      usuarios: (Array.isArray(d.usuarios) ? d.usuarios : []).map(u => ({ rol: "admin", ...u })),
       expedientes: Array.isArray(d.expedientes) ? d.expedientes : [],
       citas: Array.isArray(d.citas) ? d.citas : []
     };
@@ -75,13 +75,13 @@ async function asegurarAdmin() {
   const usuario = String(process.env.ADMIN_USUARIO || "").trim().toLowerCase();
   const pw = String(process.env.ADMIN_PASSWORD || "");
   if (!usuario || !pw) {
-    if (!db.usuarios.length) console.warn("⚠ No hay cuenta del taller. Define ADMIN_USUARIO y ADMIN_PASSWORD y reinicia.");
+    if (!db.usuarios.some(u => u.rol === "admin")) console.warn("⚠ No hay cuenta del taller. Define ADMIN_USUARIO y ADMIN_PASSWORD y reinicia.");
     return;
   }
   if (pw.length < 10) { console.warn("⚠ ADMIN_PASSWORD debe tener al menos 10 caracteres. No se creó ni cambió la cuenta."); return; }
   const existe = db.usuarios.find(u => u.usuario === usuario);
   if (!existe) {
-    db.usuarios.push({ usuario, hash: await hashPassword(pw), creado: new Date().toISOString() });
+    db.usuarios.push({ usuario, rol: "admin", nombre: "Administrador", hash: await hashPassword(pw), creado: new Date().toISOString() });
     await guardar();
     console.log("Cuenta del taller creada: " + usuario);
   } else if (process.env.ADMIN_RESET === "1") {
@@ -95,9 +95,9 @@ async function asegurarAdmin() {
 
 /* ---------------- Sesiones ---------------- */
 const sesiones = new Map(); // token → { usuario, expira }
-function crearSesion(usuario) {
+function crearSesion(u) {
   const token = crypto.randomBytes(32).toString("base64url");
-  sesiones.set(token, { usuario, expira: Date.now() + SESION_HORAS * 3600e3 });
+  sesiones.set(token, { usuario: u.usuario, rol: u.rol || "admin", expira: Date.now() + SESION_HORAS * 3600e3 });
   return token;
 }
 function leerCookie(req, nombre) {
@@ -154,7 +154,7 @@ const CAMPOS = {
     nombre: txt(80), telefono: txt(20), auto: txt(80), servicio: txt(60), fecha: v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""),
     hora: v => (/^\d{2}:\d{2}$/.test(v) ? v : ""), placas: v => txt(12)(v).toUpperCase(), km: txt(7),
     sintomas: v => (Array.isArray(v) ? v.slice(0, 10).map(txt(60)).filter(Boolean) : []),
-    desde: txt(40), notas: txt(500), creado: txt(30),
+    desde: txt(40), notas: txt(500), creado: txt(30), origen: v => (v === "cliente" ? "cliente" : ""),
     estado: v => (ESTADOS_CITA.includes(v) ? v : "Agendada")
   }
 };
@@ -222,13 +222,15 @@ async function api(req, res, ruta) {
     const ok = await verificarPassword(pw, u ? u.hash : HASH_SEÑUELO);
     if (!u || !ok) { registrarFallo("ip:" + ip); registrarFallo("u:" + usuario); return json(res, 401, { error: "Usuario o contraseña incorrectos" }); }
     intentos.delete("ip:" + ip); intentos.delete("u:" + usuario);
-    const token = crearSesion(u.usuario);
-    return json(res, 200, { usuario: u.usuario }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
+    const token = crearSesion(u);
+    return json(res, 200, { usuario: u.usuario, rol: u.rol || "admin", nombre: u.nombre || "" }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
   }
 
   const s = sesionDe(req);
   if (ruta === "/api/sesion" && metodo === "GET") {
-    return json(res, 200, { usuario: s ? s.usuario : null });
+    if (!s) return json(res, 200, { usuario: null });
+    const u = db.usuarios.find(x => x.usuario === s.usuario);
+    return json(res, 200, { usuario: s.usuario, rol: s.rol, nombre: (u && u.nombre) || "" });
   }
   if (ruta === "/api/logout" && metodo === "POST") {
     if (s) sesiones.delete(s.token);
@@ -241,12 +243,87 @@ async function api(req, res, ruta) {
     const u = db.usuarios.find(x => x.usuario === s.usuario);
     if (!u || !(await verificarPassword(String(b.actual || ""), u.hash))) return json(res, 400, { error: "La contraseña actual no es correcta" });
     const nueva = String(b.nueva || "");
-    if (nueva.length < 10 || nueva.length > 200) return json(res, 400, { error: "La nueva contraseña debe tener al menos 10 caracteres" });
+    const minimo = s.rol === "admin" ? 10 : 8;
+    if (nueva.length < minimo || nueva.length > 200) return json(res, 400, { error: "La nueva contraseña debe tener al menos " + minimo + " caracteres" });
     u.hash = await hashPassword(nueva);
     u.cambiado = new Date().toISOString();
     await guardar();
     for (const [t, x] of sesiones) if (x.usuario === u.usuario && t !== s.token) sesiones.delete(t); // cierra otras sesiones
     return json(res, 200, { ok: true });
+  }
+
+  /* ----- Cuenta de cliente: solo ve lo que coincide con su teléfono ----- */
+  const digitos = t => String(t || "").replace(/\D/g, "").slice(-10);
+  if (ruta === "/api/mi-cuenta" && metodo === "GET") {
+    const u = db.usuarios.find(x => x.usuario === s.usuario);
+    const tel = digitos(u && u.telefono);
+    const mios = arr => (tel.length === 10 ? arr.filter(x => digitos(x.telefono) === tel) : []);
+    return json(res, 200, {
+      nombre: (u && u.nombre) || "", telefono: (u && u.telefono) || "",
+      expedientes: mios(db.expedientes).map(({ id, vehiculo, anio, placas, km, estado, notas, creado }) => ({ id, vehiculo, anio, placas, km, estado, notas, creado })),
+      citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas }))
+    });
+  }
+  if (ruta === "/api/mis-citas" && metodo === "POST") {
+    if (s.rol !== "cliente") return json(res, 403, { error: "Solo para clientes" });
+    const u = db.usuarios.find(x => x.usuario === s.usuario);
+    const cita = { ...limpiar("citas", await leerCuerpo(req), false), id: nuevoId() };
+    cita.nombre = (u && u.nombre) || cita.nombre;
+    cita.telefono = (u && u.telefono) || cita.telefono;
+    cita.estado = "Agendada";
+    cita.origen = "cliente";
+    cita.creado = new Date().toISOString();
+    if (!cita.fecha || !cita.hora) return json(res, 400, { error: "Indica la fecha y la hora" });
+    db.citas.unshift(cita);
+    await guardar();
+    return json(res, 201, { ok: true });
+  }
+
+  /* ----- A partir de aquí, solo administrador ----- */
+  if (s.rol !== "admin") return json(res, 403, { error: "No tienes permiso para esto" });
+
+  if (ruta === "/api/usuarios" && metodo === "GET") {
+    return json(res, 200, db.usuarios.filter(u => u.rol === "cliente").map(({ usuario, nombre, telefono, creado }) => ({ usuario, nombre, telefono, creado })));
+  }
+  if (ruta === "/api/usuarios" && metodo === "POST") {
+    const b = await leerCuerpo(req, 4096);
+    const usuario = String(b.usuario || "").trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return json(res, 400, { error: "El usuario debe tener de 3 a 40 letras, números, punto, guion o guion bajo" });
+    if (db.usuarios.some(u => u.usuario === usuario)) return json(res, 409, { error: "Ese usuario ya existe" });
+    const pw = String(b.password || "");
+    if (pw.length < 8 || pw.length > 200) return json(res, 400, { error: "La contraseña del cliente debe tener al menos 8 caracteres" });
+    const telefono = txt(20)(b.telefono);
+    if (digitos(telefono).length !== 10) return json(res, 400, { error: "Escribe el teléfono del cliente a 10 dígitos" });
+    db.usuarios.push({ usuario, rol: "cliente", nombre: txt(80)(b.nombre), telefono, hash: await hashPassword(pw), creado: new Date().toISOString() });
+    await guardar();
+    return json(res, 201, { usuario });
+  }
+  const mu = ruta.match(/^\/api\/usuarios\/([a-z0-9._-]{3,40})$/);
+  if (mu) {
+    const u = db.usuarios.find(x => x.usuario === mu[1] && x.rol === "cliente");
+    if (!u) return json(res, 404, { error: "No existe ese cliente" });
+    if (metodo === "PATCH") {
+      const b = await leerCuerpo(req, 4096);
+      if ("nombre" in b) u.nombre = txt(80)(b.nombre);
+      if ("telefono" in b) {
+        if (digitos(b.telefono).length !== 10) return json(res, 400, { error: "Escribe el teléfono del cliente a 10 dígitos" });
+        u.telefono = txt(20)(b.telefono);
+      }
+      if ("password" in b) {
+        const pw = String(b.password || "");
+        if (pw.length < 8 || pw.length > 200) return json(res, 400, { error: "La contraseña del cliente debe tener al menos 8 caracteres" });
+        u.hash = await hashPassword(pw);
+        for (const [t, x] of sesiones) if (x.usuario === u.usuario) sesiones.delete(t);
+      }
+      await guardar();
+      return json(res, 200, { ok: true });
+    }
+    if (metodo === "DELETE") {
+      db.usuarios = db.usuarios.filter(x => x !== u);
+      for (const [t, x] of sesiones) if (x.usuario === u.usuario) sesiones.delete(t);
+      await guardar();
+      return json(res, 200, { ok: true });
+    }
   }
 
   if (ruta === "/api/respaldo") {
