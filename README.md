@@ -21,6 +21,15 @@ Por seguridad, una cuenta creada por el propio cliente queda **pendiente de veri
 
 El administrador crea, restablece la contraseña o elimina cuentas de cliente en "Cuentas de clientes" dentro del panel (contraseña de cliente: mínimo 8 caracteres; de administrador: mínimo 10).
 
+## Confirmar o rechazar citas
+
+Cada solicitud nueva aparece en la agenda como **Por confirmar** (filtro predeterminado) y cuenta en el resumen como "Solicitudes por confirmar". El administrador pulsa:
+
+- **Confirmar cita** → mensaje: *"Tu vehículo quedó programado para el [fecha] a las [hora]"*.
+- **Rechazar** → mensaje: *"Por el momento no tenemos lugar disponible para brindar nuestro servicio"*.
+
+El mensaje se puede editar antes de guardarlo. Se envía por WhatsApp al teléfono del cliente con un clic, y si el cliente tiene cuenta lo ve también en "Mi cuenta". Confirmar una cita verifica la cuenta del cliente.
+
 ## Inicio de sesión
 
 | Variable | Para qué sirve |

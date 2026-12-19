@@ -153,7 +153,7 @@ function contarRegistro(ip) {
 
 /* ---------------- Validación de datos ---------------- */
 const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
-const ESTADOS_CITA = ["Agendada", "Confirmada", "Atendida", "Cancelada", "No asistió"];
+const ESTADOS_CITA = ["Agendada", "Confirmada", "Rechazada", "Atendida", "Cancelada", "No asistió"];
 const txt = max => v => (v == null ? "" : String(v).slice(0, max).trim());
 const CAMPOS = {
   expedientes: {
@@ -165,7 +165,8 @@ const CAMPOS = {
     hora: v => (/^\d{2}:\d{2}$/.test(v) ? v : ""), placas: v => txt(12)(v).toUpperCase(), km: txt(7),
     sintomas: v => (Array.isArray(v) ? v.slice(0, 10).map(txt(60)).filter(Boolean) : []),
     desde: txt(40), notas: txt(500), creado: txt(30), origen: v => (v === "cliente" ? "cliente" : ""),
-    estado: v => (ESTADOS_CITA.includes(v) ? v : "Agendada")
+    estado: v => (ESTADOS_CITA.includes(v) ? v : "Agendada"),
+    respuesta: txt(500), respondida: txt(30)
   }
 };
 function limpiar(col, cuerpo, parcial) {
@@ -264,7 +265,7 @@ async function api(req, res, ruta) {
     if (b.cita && typeof b.cita === "object") {
       const cita = { ...limpiar("citas", b.cita, false), id: nuevoId() };
       if (cita.fecha && cita.hora) {
-        Object.assign(cita, { nombre: u.nombre, telefono: u.telefono, usuario: u.usuario, estado: "Agendada", origen: "cliente", creado: new Date().toISOString() });
+        Object.assign(cita, { nombre: u.nombre, telefono: u.telefono, usuario: u.usuario, estado: "Agendada", origen: "cliente", respuesta: "", respondida: "", creado: new Date().toISOString() });
         db.citas.unshift(cita);
       }
     }
@@ -311,7 +312,7 @@ async function api(req, res, ruta) {
     return json(res, 200, {
       nombre: (u && u.nombre) || "", telefono: (u && u.telefono) || "", verificado,
       expedientes: (verificado ? mios(db.expedientes) : []).map(({ id, vehiculo, anio, placas, km, estado, notas, creado }) => ({ id, vehiculo, anio, placas, km, estado, notas, creado })),
-      citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas }))
+      citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas, respuesta }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas, respuesta: respuesta || "" }))
     });
   }
   if (ruta === "/api/mis-citas" && metodo === "POST") {
@@ -323,6 +324,7 @@ async function api(req, res, ruta) {
     cita.estado = "Agendada";
     cita.origen = "cliente";
     cita.usuario = s.usuario;
+    cita.respuesta = ""; cita.respondida = "";   // solo el taller puede responder
     cita.creado = new Date().toISOString();
     if (!cita.fecha || !cita.hora) return json(res, 400, { error: "Indica la fecha y la hora" });
     db.citas.unshift(cita);
