@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoLab | Servicio Automotriz</title>
-  <meta name="claude:search" content="Sitio web de un taller mecánico con tema oscuro y acentos rojos. Los clientes llenan un formulario de cita y lo envían por WhatsApp o por correo; el taller administra expedientes y agenda en un panel privado, y la página muestra contacto y ubicación. Al tocar una tarjeta de servicio, el formulario de cita se abre prellenado con ese servicio. La portada tiene un panel para iniciar sesión o crear cuenta de cliente. Incluye un asistente virtual en forma de robot animado que sigue al cursor por la página y da ayuda según la sección, y los recuadros se animan al aparecer y al tocarlos. Parecido a la página de un taller automotriz con agenda en línea." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" />
+  <meta name="claude:search" content="Sitio web de un taller mecánico con tema oscuro y acentos rojos. Los clientes llenan un formulario de cita y lo envían por WhatsApp o por correo; el taller administra expedientes y agenda en un panel privado, y la página muestra contacto y ubicación. Al tocar una tarjeta de servicio, el formulario de cita se abre prellenado con ese servicio. La portada tiene un panel para iniciar sesión o crear cuenta de cliente. Incluye un asistente virtual en forma de robot animado que sigue al cursor por la página y da ayuda según la sección, y los recuadros se animan al aparecer y al tocarlos. Tiene una sección “Cómo funciona” animada con el scroll: un celular muestra la agenda, la confirmación por WhatsApp y el seguimiento del auto, con títulos grandes, frases en ámbar y piezas de auto flotando. Parecido a la página de un taller automotriz con agenda en línea." />
   <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
   <style>
     :root {
@@ -464,6 +467,7 @@
     .badge.confirmada { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
     @media (max-width: 520px) { .barra { grid-template-columns: 110px minmax(0, 1fr) 28px; } }
 
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     /* Animación de recuadros */
     .js-anim .anim { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
     .js-anim .anim.visto { opacity: 1; transform: none; }
@@ -673,6 +677,7 @@
       </button>
       <nav id="mainNav">
         <a href="#servicios">Servicios</a>
+        <a href="#comofunciona">Cómo funciona</a>
         <a href="#taller">El taller</a>
         <a href="#citas">Agendar cita</a>
         <a href="#opiniones">Opiniones</a>
@@ -745,6 +750,306 @@
       </a>
     </div>
   </section>
+
+  <div class="divider"></div>
+
+  <!-- Cómo funciona: animación ligada al scroll (estilo reel) -->
+  <style>
+    .scrolly { position: relative; height: 520vh; margin-top: -1px; background:
+      radial-gradient(ellipse 70% 45% at 50% 38%, rgba(251, 191, 36, 0.09), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(220, 38, 38, 0.10), transparent 70%), #0b0b0c; }
+    .scrolly-stage { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); overflow: hidden; display: grid; place-items: center; }
+    .sc-titulos { position: absolute; top: 5%; left: 0; right: 0; height: 120px; text-align: center; pointer-events: none; }
+    .sc-titulo { position: absolute; inset: 0; will-change: transform, opacity; }
+    .sc-titulo h2 { font-family: "Oswald", "Arial Narrow", "Roboto Condensed", sans-serif; font-stretch: condensed; font-weight: 700; text-transform: uppercase;
+      font-size: clamp(2.2rem, 6.2vw, 4.4rem); line-height: 1; letter-spacing: 0.5px; color: #f5f5f5; text-shadow: 0 4px 30px rgba(0,0,0,0.6); }
+    .sc-titulo p { margin-top: 10px; display: inline-flex; align-items: center; gap: 14px; color: #fbbf24; font-weight: 700; letter-spacing: 3px; font-size: 0.8rem; text-transform: uppercase; }
+    .sc-titulo p::before, .sc-titulo p::after { content: ""; width: 42px; height: 1px; background: rgba(251, 191, 36, 0.6); }
+    .sc-frases { position: absolute; bottom: 7%; left: 0; right: 0; height: 60px; pointer-events: none; }
+    .sc-frase { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform, opacity; }
+    .sc-frase span { font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; color: #fbbf24;
+      font-size: clamp(1.4rem, 4vw, 2.3rem); letter-spacing: 0.5px; text-shadow: 0 2px 18px rgba(251, 191, 36, 0.25); }
+    .sc-frase span::before { content: "/ "; color: #fbbf24; }
+    .sc-frase span::after { content: " /"; color: #fbbf24; }
+    .sc-frase span b { color: #fff; font-weight: 700; }
+
+    /* Pieza protagonista del primer paso */
+    .sc-heroe { position: absolute; width: min(46vh, 70vw); aspect-ratio: 1; will-change: transform, opacity; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.65)); }
+    .sc-heroe svg { width: 100%; height: 100%; }
+
+    /* Celular */
+    .sc-cel { position: absolute; width: min(29vh, 72vw); max-width: 300px; aspect-ratio: 9 / 18.6; border-radius: 44px; padding: 10px;
+      background: linear-gradient(145deg, #3a3a3c, #121214 45%, #2a2a2c); box-shadow: 0 0 0 1.5px #4a4a4e, 0 40px 80px rgba(0,0,0,0.7), 0 0 60px rgba(251,191,36,0.08);
+      will-change: transform, opacity; }
+    .sc-cel::before { content: ""; position: absolute; top: 18px; left: 50%; width: 30%; height: 18px; transform: translateX(-50%); background: #050505; border-radius: 12px; z-index: 3; }
+    .sc-pantalla { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #111113; }
+    .sc-screen { position: absolute; inset: 0; padding: 46px 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #e5e5e5; will-change: transform, opacity; }
+    .sc-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .sc-logo { font-weight: 800; letter-spacing: 1px; font-size: 12px; }
+    .sc-logo i { color: var(--red); font-style: normal; }
+    .sc-chip { font-size: 9px; color: #a3a3a3; }
+    .sc-h { font-size: 15px; font-weight: 700; color: #fff; }
+    .sc-campo { background: #1c1c1f; border: 1px solid #2c2c30; border-radius: 9px; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px; }
+    .sc-campo span { color: #8a8a90; }
+    .sc-campo b { color: #fff; font-weight: 600; text-align: right; }
+    .sc-campo.activo { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.15); }
+    .sc-auto { background: linear-gradient(135deg, #1f1f24, #16161a); border: 1px solid #2c2c30; border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+    .sc-auto svg { width: 62px; flex: none; }
+    .sc-auto b { display: block; color: #fff; font-size: 13px; }
+    .sc-btn { margin-top: auto; background: var(--red); color: #fff; text-align: center; font-weight: 700; border-radius: 10px; padding: 10px; font-size: 11px; }
+    .sc-btn.verde { background: #16a34a; }
+    .sc-wa-top { background: #1f2c33; margin: -46px -14px 6px; padding: 46px 14px 10px; display: flex; align-items: center; gap: 8px; }
+    .sc-wa-top .av { width: 26px; height: 26px; border-radius: 50%; background: var(--red); display: grid; place-items: center; font-weight: 800; font-size: 10px; color: #fff; }
+    .sc-wa-top b { display: block; color: #fff; font-size: 11px; }
+    .sc-wa-top small { color: #8fa3ad; font-size: 9px; }
+    .sc-screen.wa { background: #0b141a; }
+    .sc-msg { max-width: 88%; padding: 8px 10px 14px; border-radius: 10px; position: relative; line-height: 1.35; font-size: 10.5px; }
+    .sc-msg.yo { align-self: flex-end; background: #005c4b; color: #e9fdf6; border-top-right-radius: 2px; }
+    .sc-msg.taller { align-self: flex-start; background: #202c33; color: #e9edef; border-top-left-radius: 2px; }
+    .sc-msg time { position: absolute; right: 8px; bottom: 3px; font-size: 8px; color: rgba(255,255,255,0.55); }
+    .sc-ok { display: inline-flex; align-items: center; gap: 4px; color: #4ade80; font-weight: 700; }
+    .sc-pasos { display: grid; gap: 6px; margin-top: 2px; }
+    .sc-paso { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; background: #1c1c1f; border: 1px solid #2c2c30; border-radius: 9px; padding: 7px 9px; }
+    .sc-paso i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #3a3a40; display: block; }
+    .sc-paso.hecho i { background: #16a34a; border-color: #16a34a; }
+    .sc-paso.ahora { border-color: #fbbf24; }
+    .sc-paso.ahora i { border-color: #fbbf24; background: radial-gradient(circle, #fbbf24 40%, transparent 45%); }
+    .sc-paso small { color: #8a8a90; font-size: 9px; }
+    .sc-barra { height: 6px; background: #222226; border-radius: 9px; overflow: hidden; }
+    .sc-barra i { display: block; height: 100%; width: var(--avance, 0%); background: linear-gradient(90deg, var(--red), #fbbf24); border-radius: 9px; }
+
+    /* Piezas flotantes */
+    .sc-pieza { position: absolute; will-change: transform, opacity; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.6)); pointer-events: none; }
+    .sc-pieza svg { width: 100%; height: 100%; display: block; }
+
+    /* Progreso */
+    .sc-progreso { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+    .sc-progreso i { width: 6px; height: 22px; border-radius: 4px; background: rgba(255,255,255,0.15); transition: background 0.3s, height 0.3s; }
+    .sc-progreso i.on { background: #fbbf24; height: 34px; }
+    .sc-cta { position: absolute; bottom: 7%; will-change: transform, opacity; }
+    @media (max-width: 720px) {
+      .scrolly { height: 480vh; }
+      .sc-titulos { top: 3%; height: 96px; }
+      .sc-cel { width: min(25vh, 58vw); border-radius: 36px; padding: 8px; }
+      .sc-pantalla { border-radius: 29px; }
+      .sc-screen { padding: 38px 10px 12px; font-size: 9.5px; gap: 6px; }
+      .sc-wa-top { margin: -38px -10px 4px; padding-top: 38px; }
+      .sc-h { font-size: 13px; }
+      .sc-frases { bottom: 86px; }
+      .sc-cta { bottom: 86px; }
+      .sc-pieza { scale: 0.8; }
+      .sc-progreso { right: 10px; }
+    }
+  </style>
+  <section id="comofunciona" class="scrolly" aria-label="Cómo funciona AutoLab">
+    <div class="scrolly-stage">
+      <div class="sc-titulos" aria-hidden="true">
+        <div class="sc-titulo"><h2>Por dentro</h2><p>Tu vehículo</p></div>
+        <div class="sc-titulo"><h2>Agenda tu cita</h2><p>Desde tu celular</p></div>
+        <div class="sc-titulo"><h2>Confirmación</h2><p>Directo a tu WhatsApp</p></div>
+        <div class="sc-titulo"><h2>Sigue tu auto</h2><p>En tiempo real</p></div>
+        <div class="sc-titulo"><h2>Listo para entregar</h2><p>Con todo registrado</p></div>
+      </div>
+
+      <div class="sc-pieza" data-p="botella" style="width: min(17vh, 26vw); aspect-ratio: 0.72;">
+        <svg viewBox="0 0 120 166" aria-hidden="true"><defs><linearGradient id="gBot" x1="0" x2="1"><stop offset="0" stop-color="#cfcfd4"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#9c9ca3"/></linearGradient></defs>
+          <rect x="40" y="2" width="30" height="20" rx="4" fill="#1a1a1a"/><path d="M30 22h50l8 16H22z" fill="url(#gBot)"/>
+          <rect x="14" y="36" width="92" height="126" rx="14" fill="url(#gBot)" stroke="#7a7a80" stroke-width="2"/>
+          <rect x="14" y="66" width="92" height="66" fill="#dc2626"/><rect x="14" y="66" width="92" height="10" fill="#991b1b"/>
+          <text x="60" y="114" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="700" font-size="30" fill="#fff">5W-30</text>
+          <rect x="88" y="44" width="8" height="110" rx="4" fill="#fff" opacity=".35"/></svg>
+      </div>
+      <div class="sc-pieza" data-p="filtro" style="width: min(16vh, 24vw); aspect-ratio: 0.8;">
+        <svg viewBox="0 0 100 125" aria-hidden="true"><defs><linearGradient id="gFil" x1="0" x2="1"><stop offset="0" stop-color="#2a2a2e"/><stop offset=".5" stop-color="#5a5a60"/><stop offset="1" stop-color="#1c1c1f"/></linearGradient></defs>
+          <rect x="8" y="14" width="84" height="100" rx="12" fill="url(#gFil)"/>
+          <g stroke="#111" stroke-width="2" opacity=".55"><path d="M20 22v84M30 22v84M40 22v84M50 22v84M60 22v84M70 22v84M80 22v84"/></g>
+          <rect x="8" y="48" width="84" height="26" fill="#dc2626"/><text x="50" y="66" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="700" font-size="13" fill="#fff">AUTOLAB</text>
+          <ellipse cx="50" cy="14" rx="42" ry="9" fill="#8a8a90"/><ellipse cx="50" cy="14" rx="16" ry="4" fill="#1a1a1a"/></svg>
+      </div>
+      <div class="sc-pieza" data-p="disco" style="width: min(20vh, 30vw); aspect-ratio: 1;">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="gDis"><stop offset=".25" stop-color="#3a3a3e"/><stop offset=".3" stop-color="#b8b8be"/><stop offset=".95" stop-color="#77777d"/><stop offset="1" stop-color="#4a4a4f"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="56" fill="url(#gDis)"/><circle cx="60" cy="60" r="20" fill="#2a2a2e" stroke="#5a5a60" stroke-width="3"/>
+          <g fill="#3a3a3e"><circle cx="60" cy="18" r="3"/><circle cx="60" cy="102" r="3"/><circle cx="18" cy="60" r="3"/><circle cx="102" cy="60" r="3"/><circle cx="30" cy="30" r="3"/><circle cx="90" cy="90" r="3"/><circle cx="90" cy="30" r="3"/><circle cx="30" cy="90" r="3"/></g>
+          <circle cx="60" cy="60" r="5" fill="#111"/><path d="M84 18a50 50 0 0 1 22 28l-14 6a35 35 0 0 0-15-20z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/></svg>
+      </div>
+      <div class="sc-pieza" data-p="bujia" style="width: min(7vh, 11vw); aspect-ratio: 0.32;">
+        <svg viewBox="0 0 40 125" aria-hidden="true"><rect x="16" y="0" width="8" height="12" rx="2" fill="#9c9ca3"/><rect x="10" y="12" width="20" height="42" rx="6" fill="#f2f2f2"/>
+          <g stroke="#c8c8cc" stroke-width="2"><path d="M11 22h18M11 30h18M11 38h18M11 46h18"/></g>
+          <path d="M6 54h28l-3 14H9z" fill="#5a5a60"/><rect x="12" y="68" width="16" height="36" fill="#8a8a90"/><g stroke="#5a5a60" stroke-width="2"><path d="M12 74l16 4M12 82l16 4M12 90l16 4M12 98l16 4"/></g>
+          <rect x="18" y="104" width="4" height="14" fill="#c8c8cc"/><path d="M14 118h12v4h-12z" fill="#9c9ca3"/></svg>
+      </div>
+
+      <div class="sc-heroe" aria-hidden="true">
+        <svg viewBox="0 0 200 200"><defs>
+          <linearGradient id="gH1" x1="0" x2="1"><stop offset="0" stop-color="#1e1e22"/><stop offset=".35" stop-color="#6b6b72"/><stop offset=".55" stop-color="#9a9aa2"/><stop offset="1" stop-color="#18181b"/></linearGradient>
+          <linearGradient id="gH2" x1="0" x2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".5" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+          <radialGradient id="gHalo"><stop offset="0" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="100" cy="100" r="98" fill="url(#gHalo)"/>
+          <g transform="rotate(-18 100 100)">
+            <rect x="50" y="40" width="100" height="128" rx="14" fill="url(#gH1)"/>
+            <g stroke="#0d0d0f" stroke-width="2.4" opacity=".6"><path d="M62 50v108M72 50v108M82 50v108M92 50v108M102 50v108M112 50v108M122 50v108M132 50v108M142 50v108"/></g>
+            <rect x="50" y="86" width="100" height="34" fill="url(#gH2)"/>
+            <text x="100" y="109" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="1">AUTOLAB</text>
+            <ellipse cx="100" cy="40" rx="50" ry="11" fill="#a8a8ae"/><ellipse cx="100" cy="40" rx="34" ry="7" fill="#6b6b72"/><ellipse cx="100" cy="40" rx="15" ry="3.6" fill="#111"/>
+            <g fill="#2a2a2e"><circle cx="76" cy="40" r="2.6"/><circle cx="124" cy="40" r="2.6"/><circle cx="100" cy="47" r="2.6"/><circle cx="100" cy="33" r="2.6"/></g>
+          </g></svg>
+      </div>
+
+      <div class="sc-cel" aria-hidden="true">
+        <div class="sc-pantalla">
+          <!-- 1 · Agenda -->
+          <div class="sc-screen">
+            <div class="sc-bar"><span class="sc-logo">AUTO<i>LAB</i></span><span class="sc-chip">9:41</span></div>
+            <div class="sc-h">Programa tu cita</div>
+            <div class="sc-auto"><svg viewBox="0 0 80 34"><path d="M6 24c0-5 4-7 9-8l10-7c3-2 6-3 10-3h14c5 0 8 2 11 5l6 5c6 1 9 3 9 8v4H6z" fill="#dc2626"/><path d="M28 10h10v7H22zM41 10h9l6 7H41z" fill="#1f2937"/><circle cx="20" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/><circle cx="60" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/></svg><div><b>Nissan Versa 2020</b><span class="sc-chip">Placas ABC-123</span></div></div>
+            <div class="sc-campo"><span>Servicio</span><b>Afinación</b></div>
+            <div class="sc-campo"><span>Fecha</span><b>Lun 21 dic</b></div>
+            <div class="sc-campo activo"><span>Hora</span><b>10:00 h</b></div>
+            <div class="sc-campo"><span>Síntomas</span><b>Ruido al frenar</b></div>
+            <div class="sc-btn">Enviar por WhatsApp</div>
+          </div>
+          <!-- 2 · WhatsApp -->
+          <div class="sc-screen wa">
+            <div class="sc-wa-top"><span class="av">AL</span><div><b>AutoLab Servicio Automotriz</b><small>en línea</small></div></div>
+            <div class="sc-msg yo">Hola, quiero agendar Afinación para mi Versa 2020, el lunes 21 a las 10:00.<time>9:41</time></div>
+            <div class="sc-msg taller">Hola Juan, te saluda AutoLab. Tu vehículo quedó programado para el <b>lun 21 de dic a las 10:00 h</b>. ¡Te esperamos!<time>9:43</time></div>
+            <div class="sc-msg taller"><span class="sc-ok">✓ Cita confirmada</span><time>9:43</time></div>
+          </div>
+          <!-- 3 · Seguimiento -->
+          <div class="sc-screen">
+            <div class="sc-bar"><span class="sc-logo">AUTO<i>LAB</i></span><span class="sc-chip">Mi cuenta</span></div>
+            <div class="sc-auto"><svg viewBox="0 0 80 34"><path d="M6 24c0-5 4-7 9-8l10-7c3-2 6-3 10-3h14c5 0 8 2 11 5l6 5c6 1 9 3 9 8v4H6z" fill="#dc2626"/><path d="M28 10h10v7H22zM41 10h9l6 7H41z" fill="#1f2937"/><circle cx="20" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/><circle cx="60" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/></svg><div><b>Versa 2020</b><span class="sc-chip">71,800 km</span></div></div>
+            <div class="sc-barra"><i id="scAvance"></i></div>
+            <div class="sc-pasos">
+              <div class="sc-paso hecho"><i></i><span>En revisión</span><small>9:10</small></div>
+              <div class="sc-paso ahora" id="scPasoRep"><i></i><span>En reparación</span><small>ahora</small></div>
+              <div class="sc-paso" id="scPasoRef"><i></i><span>Esperando refacción</span><small>—</small></div>
+              <div class="sc-paso" id="scPasoListo"><i></i><span>Listo para entrega</span><small>—</small></div>
+            </div>
+            <div class="sc-campo"><span>Trabajo</span><b>Cambio de balatas</b></div>
+          </div>
+          <!-- 4 · Listo -->
+          <div class="sc-screen">
+            <div class="sc-bar"><span class="sc-logo">AUTO<i>LAB</i></span><span class="sc-chip">Mi cuenta</span></div>
+            <div class="sc-h">¡Tu auto está listo!</div>
+            <div class="sc-campo"><span>Aceite</span><b>5W-30</b></div>
+            <div class="sc-campo"><span>Filtros</span><b>Aceite y aire</b></div>
+            <div class="sc-campo"><span>Frenos</span><b>Balatas nuevas</b></div>
+            <div class="sc-campo activo"><span>Próximo servicio</span><b>81,800 km</b></div>
+            <div class="sc-btn verde">✓ Listo para entrega</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-frases" aria-hidden="true">
+        <div class="sc-frase"><span>¿Qué le hacen <b>a tu auto</b>?</span></div>
+        <div class="sc-frase"><span>En menos de <b>un minuto</b></span></div>
+        <div class="sc-frase"><span>Te avisamos <b>al instante</b></span></div>
+        <div class="sc-frase"><span>El detalle <b>del trabajo</b></span></div>
+        <div class="sc-frase"><span>Todo lo que <b>hicimos</b></span></div>
+      </div>
+      <a href="#citas" class="btn btn-primary sc-cta" id="scCta">Programar una cita</a>
+      <div class="sc-progreso" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+      <!-- Texto accesible del recorrido -->
+      <ol class="sr-only">
+        <li>Por dentro: conoce todo lo que le hacemos a tu vehículo.</li>
+        <li>Agenda tu cita desde tu celular en menos de un minuto.</li>
+        <li>Recibe la confirmación directo en tu WhatsApp.</li>
+        <li>Sigue el estado de tu auto en tiempo real desde tu cuenta.</li>
+        <li>Recoge tu auto listo, con todo el trabajo registrado.</li>
+      </ol>
+    </div>
+  </section>
+  <script>
+  (function () {
+    const sec = document.getElementById("comofunciona");
+    if (!sec) return;
+    const $$ = s => [...sec.querySelectorAll(s)];
+    const titulos = $$(".sc-titulo"), frases = $$(".sc-frase"), pantallas = $$(".sc-screen"), puntos = $$(".sc-progreso i");
+    const heroe = sec.querySelector(".sc-heroe"), cel = sec.querySelector(".sc-cel"), cta = document.getElementById("scCta");
+    const piezas = Object.fromEntries($$(".sc-pieza").map(p => [p.dataset.p, p]));
+    const avance = document.getElementById("scAvance");
+    const pasosEstado = [document.getElementById("scPasoRep"), document.getElementById("scPasoRef"), document.getElementById("scPasoListo")];
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const N = titulos.length;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const suave = t => t * t * (3 - 2 * t);                          // smoothstep
+    const salida = t => 1 - Math.pow(1 - t, 3);                       // easeOutCubic
+    const tramo = (v, a, b) => suave(clamp((v - a) / (b - a)));
+    // Cada paso ocupa 1 unidad; los cambios ocurren en la última parte del paso
+    // Sin encimarse: el paso anterior termina de salir justo cuando el siguiente empieza a entrar
+    const ENT = 0.25, SOST = 0.5, SAL = 0.75;
+    const peso = (s, i) => {
+      const d = s - i;
+      if (d < -ENT) return 0;
+      if (d < 0) return tramo(d, -ENT, 0);           // entra
+      if (d < SOST) return 1;                        // se sostiene (respira)
+      return 1 - tramo(d, SOST, SAL);                // sale
+    };
+    const desliz = (s, i) => { const d = s - i; return d < 0 ? d / ENT : Math.max(0, (d - SOST) / (SAL - SOST)); };  // -1 … 0 … 1
+    // Dónde se mueve cada pieza flotante: [x vw, y vh, rot, escala] por paso
+    const ruta = {
+      botella: [[-30, -6, -24, 1], [-27, 4, -14, 1], [-31, -14, -30, 0.9], [-26, 12, -8, 1], [-30, 2, -20, 1.05]],
+      filtro: [[28, 14, 20, 0.95], [27, -10, 32, 1], [30, 8, 12, 1], [26, -14, 40, 0.95], [29, 10, 18, 1]],
+      disco: [[30, -18, 0, 0.9], [33, 18, 120, 1], [29, -18, 240, 0.95], [31, 16, 360, 1], [30, -12, 480, 1.05]],
+      bujia: [[-26, 22, 18, 1], [-30, -22, 34, 1], [-24, 20, 8, 1], [-29, -20, 26, 1], [-25, 22, 14, 1]]
+    };
+    let ultimo = -1, pendiente = false, visible = false;
+    function pintar() {
+      pendiente = false;
+      const r = sec.getBoundingClientRect();
+      const recorrido = sec.offsetHeight - (innerHeight - 64);
+      const p = clamp(-r.top / Math.max(1, recorrido));
+      const s = p * (N - 0.35);                                   // posición en pasos (0 … N-1 y un poco)
+      const movil = innerWidth < 720;
+      titulos.forEach((t, i) => { const w = i === N - 1 ? Math.min(1, peso(s, i) + (s > i ? 1 : 0)) : peso(s, i), k = i === N - 1 && s > i ? 0 : desliz(s, i); t.style.opacity = w; t.style.transform = `translateY(${-k * 34}px) scale(${0.97 + w * 0.03})`; });
+      frases.forEach((f, i) => { const w = peso(s, i), k = desliz(s, i); f.style.opacity = w; f.style.transform = `translateY(${-k * 22}px)`; });
+      // Paso 0: la pieza protagonista gira y se aleja cuando entra el celular
+      const sal = tramo(s, SOST, SAL);
+      heroe.style.opacity = 1 - sal;
+      heroe.style.transform = `translateY(${-sal * 18}vh) rotate(${quieto ? 0 : s * 40}deg) scale(${1 + (quieto ? 0 : s * 0.25) - sal * 0.5})`;
+      const ent = salida(clamp((s - SAL) / (1 - SAL + 0.15)));
+      const finCel = tramo(s, N - 1 + 0.2, N - 0.35);
+      cel.style.opacity = ent;
+      cel.style.transform = `translateY(${(1 - ent) * 70}vh) rotate(${(1 - ent) * 8 - finCel * 0}deg) scale(${0.92 + ent * 0.08 - finCel * 0.06})`;
+      pantallas.forEach((pn, i) => {
+        const ultima = i === pantallas.length - 1 && s > i + 1;
+        const w = ultima ? 1 : i === 0 ? (s < 1 ? 1 : peso(s, i + 1)) : peso(s, i + 1);
+        const k = (i === 0 && s < 1) || ultima ? 0 : desliz(s, i + 1);
+        pn.style.opacity = w;
+        pn.style.transform = `translateX(${-k * 30}%)`;
+        pn.style.visibility = w < 0.01 ? "hidden" : "visible";
+      });
+      // Barra de avance del vehículo (paso 3)
+      const prog = clamp((s - 3) / SOST);
+      avance.style.setProperty("--avance", (30 + prog * 70) + "%");
+      const etapa = Math.min(2, Math.floor(prog * 3));
+      pasosEstado.forEach((el, k) => { el.classList.toggle("hecho", k < etapa); el.classList.toggle("ahora", k === etapa); });
+      cta.style.opacity = tramo(s, N - 1 + 0.3, N - 1 + 0.55);
+      cta.style.transform = `translateY(${(1 - tramo(s, N - 1 + 0.3, N - 1 + 0.55)) * 20}px)`;
+      cta.style.pointerEvents = s > N - 1 + 0.3 ? "auto" : "none";
+      frases[N - 1].style.opacity = Math.min(peso(s, N - 1), 1 - tramo(s, N - 1 + 0.05, N - 1 + 0.3));
+      // Piezas flotantes: interpolan entre posiciones de cada paso, giran con el scroll
+      const i0 = Math.min(N - 1, Math.floor(s)), i1 = Math.min(N - 1, i0 + 1), f = suave(clamp(s - i0));
+      for (const [nombre, el] of Object.entries(piezas)) {
+        const a = ruta[nombre][i0], b = ruta[nombre][i1];
+        const L = k => a[k] + (b[k] - a[k]) * f;
+        const escX = movil ? 1.55 : 1;
+        const flota = quieto ? 0 : Math.sin(s * 2.4 + nombre.length) * 1.4;
+        el.style.opacity = tramo(s, 0.15, 0.6) * (movil ? 0.85 : 1);
+        el.style.transform = `translate(${L(0) * escX}vw, ${L(1) + flota}vh) rotate(${quieto ? a[2] : L(2) + s * 14}deg) scale(${L(3)})`;
+      }
+      const act = Math.min(N - 1, Math.round(s));
+      if (act !== ultimo) { puntos.forEach((pt, k) => pt.classList.toggle("on", k === act)); ultimo = act; }
+    }
+    const pedir = () => { if (visible && !pendiente) { pendiente = true; requestAnimationFrame(pintar); } };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) pedir(); }, { rootMargin: "100px 0px" }).observe(sec);
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", () => { visible = true; pedir(); });
+    pintar();
+  })();
+  </script>
 
   <div class="divider"></div>
 
