@@ -426,7 +426,7 @@
     .login-card .login-pie button:hover { text-decoration: underline; }
     .login-ok { display: grid; gap: 10px; }
     .login-ok .btn { margin-top: 4px; }
-    @media (min-width: 721px) { nav { align-items: center; } }
+    @media (min-width: 1101px) { nav { align-items: center; } }
     .nav-login { background: var(--red); color: #fff !important; padding: 7px 14px; border-radius: 8px; font-weight: 600; }
     .nav-login:hover { background: var(--red-hover); }
     @media (max-width: 860px) {
@@ -435,7 +435,7 @@
       .hero.con-acceso .btn-group { justify-content: center; }
       .login-card { max-width: 420px; width: 100%; margin: 0 auto; }
     }
-    @media (max-width: 720px) { .nav-login { text-align: center; margin-top: 8px; } }
+    @media (max-width: 1100px) { .nav-login { text-align: center; margin-top: 8px; } }
 
     /* Resumen del administrador */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -490,7 +490,7 @@
       cursor: pointer; color: var(--text);
     }
     .nav-toggle svg { width: 22px; height: 22px; }
-    @media (max-width: 720px) {
+    @media (max-width: 1100px) {
       .nav-container { position: relative; }
       .nav-toggle { display: inline-flex; }
       nav {
@@ -996,11 +996,17 @@
       bujia: [[-26, 22, 18, 1], [-30, -22, 34, 1], [-24, 20, 8, 1], [-29, -20, 26, 1], [-25, 22, 14, 1]]
     };
     let ultimo = -1, pendiente = false, visible = false;
+    const escenario = sec.querySelector(".scrolly-stage"), encabezado = document.querySelector("header");
+    let hdr = 64;
+    const medir = () => { hdr = encabezado ? encabezado.offsetHeight : 64; escenario.style.top = hdr + "px"; escenario.style.height = `calc(100svh - ${hdr}px)`; };
+    medir();
+    if (encabezado && "ResizeObserver" in window) new ResizeObserver(() => { medir(); pedir(); }).observe(encabezado);
+    addEventListener("load", () => { medir(); pedir(); });
     function pintar() {
       pendiente = false;
       const r = sec.getBoundingClientRect();
-      const recorrido = sec.offsetHeight - (innerHeight - 64);
-      const p = clamp(-r.top / Math.max(1, recorrido));
+      const recorrido = sec.offsetHeight - (innerHeight - hdr);
+      const p = clamp((hdr - r.top) / Math.max(1, recorrido));
       const s = p * (N - 0.35);                                   // posición en pasos (0 … N-1 y un poco)
       const movil = innerWidth < 720;
       titulos.forEach((t, i) => { const w = i === N - 1 ? Math.min(1, peso(s, i) + (s > i ? 1 : 0)) : peso(s, i), k = i === N - 1 && s > i ? 0 : desliz(s, i); t.style.opacity = w; t.style.transform = `translateY(${-k * 34}px) scale(${0.97 + w * 0.03})`; });
@@ -1046,7 +1052,7 @@
     const pedir = () => { if (visible && !pendiente) { pendiente = true; requestAnimationFrame(pintar); } };
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) pedir(); }, { rootMargin: "100px 0px" }).observe(sec);
     addEventListener("scroll", pedir, { passive: true });
-    addEventListener("resize", () => { visible = true; pedir(); });
+    addEventListener("resize", () => { medir(); visible = true; pedir(); });
     pintar();
   })();
   </script>
