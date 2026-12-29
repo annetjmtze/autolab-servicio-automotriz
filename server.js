@@ -178,15 +178,15 @@ function limpiar(col, cuerpo, parcial) {
   return out;
 }
 const digitos = t => String(t || "").replace(/\D/g, "").slice(-10);
-async function validarCliente(b) {
+async function validarCliente(b, base = db) {
   const usuario = String(b.usuario || "").trim().toLowerCase();
   if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return { error: "El usuario debe tener de 3 a 40 letras, números, punto, guion o guion bajo" };
-  if (db.usuarios.some(u => u.usuario === usuario)) return { error: "Ese usuario ya existe, elige otro", status: 409 };
+  if (base.usuarios.some(u => u.usuario === usuario) || db.usuarios.some(u => u.usuario === usuario)) return { error: "Ese usuario ya existe, elige otro", status: 409 };
   const nombre = String(b.nombre || "").slice(0, 80).trim();
   if (nombre.length < 2) return { error: "Escribe tu nombre" };
   const telefono = String(b.telefono || "").slice(0, 20).trim();
   if (digitos(telefono).length !== 10) return { error: "Escribe el teléfono a 10 dígitos" };
-  if (db.usuarios.some(u => u.rol === "cliente" && digitos(u.telefono) === digitos(telefono)))
+  if (base.usuarios.some(u => u.rol === "cliente" && digitos(u.telefono) === digitos(telefono)))
     return { error: "Ya existe una cuenta con ese teléfono. Inicia sesión o pide al taller que te ayude.", status: 409 };
   const pw = String(b.password || "");
   if (pw.length < 8 || pw.length > 200) return { error: "La contraseña debe tener al menos 8 caracteres" };
@@ -194,6 +194,70 @@ async function validarCliente(b) {
 }
 const idValido = id => typeof id === "string" && /^[a-z0-9]{6,40}$/i.test(id);
 const nuevoId = () => Date.now().toString(36) + crypto.randomBytes(5).toString("hex");
+
+/* ---------------- Historial de servicios y etiqueta QR ---------------- */
+const TALLER_NOMBRE = process.env.TALLER_NOMBRE || "AutoLab Servicio Automotriz";
+const TALLER_TEL = process.env.TALLER_TEL || "452 252 7996";
+const CAMPOS_SERVICIO = {
+  fecha: v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : new Date().toISOString().slice(0, 10)),
+  km: v => String(v == null ? "" : v).replace(/\D/g, "").slice(0, 7),
+  aceite: txt(40), filtros: txt(80), trabajos: txt(600),
+  proximoKm: v => String(v == null ? "" : v).replace(/\D/g, "").slice(0, 7),
+  proximaFecha: v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "")
+};
+function limpiarServicio(b) {
+  const out = {};
+  for (const [k, f] of Object.entries(CAMPOS_SERVICIO)) out[k] = f((b || {})[k]);
+  return out;
+}
+const nuevoQr = () => crypto.randomBytes(15).toString("base64url");
+const qrValido = t => typeof t === "string" && /^[A-Za-z0-9_-]{16,40}$/.test(t);
+// Lo que se ve al escanear la etiqueta: sin nombre ni teléfono del cliente
+function fichaPublica(e) {
+  const servicios = Array.isArray(e.servicios) ? e.servicios : [];
+  const ult = servicios[0] || null;
+  const placas = String(e.placas || "");
+  return {
+    taller: { nombre: TALLER_NOMBRE, telefono: TALLER_TEL },
+    vehiculo: { modelo: e.vehiculo || "", anio: e.anio || "", placas: placas.length > 3 ? "•••" + placas.slice(-3) : placas, km: e.km || (ult && ult.km) || "", estado: e.estado || "" },
+    proximo: ult ? { km: ult.proximoKm || "", fecha: ult.proximaFecha || "" } : null,
+    servicios: servicios.slice(0, 20).map(({ fecha, km, aceite, filtros, trabajos }) => ({ fecha, km, aceite, filtros, trabajos }))
+  };
+}
+
+/* ---------------- Espacios de prueba (demo) ----------------
+   Cada visitante que pulsa "Probar" recibe su propia copia de datos ficticios en memoria.
+   Nada de lo que haga ahí toca los datos reales del taller, y se borra a las 2 horas. */
+const demos = new Map(); // token de sesión → { db, expira }
+const DEMO_HORAS = 2;
+function fechaRel(dias) { const d = new Date(Date.now() + dias * 864e5); return d.toISOString().slice(0, 10); }
+function datosDemo() {
+  const qr1 = "demo" + nuevoQr(), qr2 = "demo" + nuevoQr(), qr3 = "demo" + nuevoQr();
+  const exp = [
+    { id: nuevoId(), cliente: "Cliente Demo", telefono: "4520000001", vehiculo: "Nissan Versa", anio: "2020", placas: "DEM-001", km: "71800", estado: "En reparación", notas: "Ruido al frenar. Cambio de balatas delanteras.", creado: new Date().toISOString(), qr: qr1,
+      servicios: [
+        { id: nuevoId(), fecha: fechaRel(-2), km: "71800", aceite: "5W-30 sintético", filtros: "Aceite y aire", trabajos: "Cambio de aceite, revisión de frenos y niveles.", proximoKm: "81800", proximaFecha: fechaRel(180) },
+        { id: nuevoId(), fecha: fechaRel(-182), km: "61900", aceite: "5W-30 sintético", filtros: "Aceite", trabajos: "Afinación menor.", proximoKm: "71900", proximaFecha: fechaRel(-2) }
+      ] },
+    { id: nuevoId(), cliente: "Cliente Demo", telefono: "4520000001", vehiculo: "Chevrolet Aveo", anio: "2016", placas: "DEM-002", km: "128400", estado: "Listo para entrega", notas: "Afinación mayor.", creado: new Date().toISOString(), qr: qr2,
+      servicios: [{ id: nuevoId(), fecha: fechaRel(-1), km: "128400", aceite: "10W-30", filtros: "Aceite, aire y gasolina", trabajos: "Afinación mayor: bujías, filtros y limpieza de inyectores.", proximoKm: "138400", proximaFecha: fechaRel(150) }] },
+    { id: nuevoId(), cliente: "Rosa Ejemplo", telefono: "4520000002", vehiculo: "VW Jetta", anio: "2018", placas: "DEM-003", km: "90500", estado: "En revisión", notas: "Diagnóstico por escáner: testigo de motor.", creado: new Date().toISOString(), qr: qr3, servicios: [] }
+  ];
+  const citas = [
+    { id: nuevoId(), nombre: "Cliente Demo", telefono: "4520000001", auto: "Nissan Versa 2020", servicio: "Mantenimiento / Afinación", fecha: fechaRel(3), hora: "10:00", estado: "Agendada", usuario: "cliente.demo", origen: "cliente", sintomas: [], notas: "Quiero cambio de aceite.", creado: new Date().toISOString() },
+    { id: nuevoId(), nombre: "Luis Prueba", telefono: "4520000003", auto: "Mazda 3 2019", servicio: "Frenos y suspensión", fecha: fechaRel(1), hora: "12:30", estado: "Agendada", sintomas: ["Ruido al frenar"], notas: "", creado: new Date().toISOString() },
+    { id: nuevoId(), nombre: "Rosa Ejemplo", telefono: "4520000002", auto: "VW Jetta 2018", servicio: "Diagnóstico por escáner", fecha: fechaRel(0), hora: "09:00", estado: "Confirmada", respuesta: "Hola Rosa, tu vehículo quedó programado para hoy a las 09:00 h.", sintomas: ["Testigo encendido"], notas: "", creado: new Date().toISOString() }
+  ];
+  const usuarios = [
+    { usuario: "taller.demo", rol: "admin", nombre: "Taller de prueba" },
+    { usuario: "cliente.demo", rol: "cliente", nombre: "Cliente Demo", telefono: "4520000001", verificado: true, origen: "taller", creado: new Date().toISOString() }
+  ];
+  return { usuarios, expedientes: exp, citas };
+}
+setInterval(() => {
+  const ahora = Date.now();
+  for (const [t, d] of demos) if (d.expira < ahora) { demos.delete(t); sesiones.delete(t); }
+}, 10 * 60e3).unref();
 
 /* ---------------- Utilidades HTTP ---------------- */
 const SEGURIDAD = {
@@ -253,6 +317,36 @@ async function api(req, res, ruta) {
     return json(res, 200, { usuario: u.usuario, rol: u.rol || "admin", nombre: u.nombre || "" }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
   }
 
+  /* ----- Ficha pública del vehículo (lo que abre el QR del parasol) ----- */
+  const mp = ruta.match(/^\/api\/publico\/vehiculo\/([A-Za-z0-9_-]{16,40})$/);
+  if (mp && metodo === "GET") {
+    let e = db.expedientes.find(x => x.qr === mp[1]);
+    if (!e && mp[1].startsWith("demo")) for (const d of demos.values()) { e = d.db.expedientes.find(x => x.qr === mp[1]); if (e) break; }
+    if (!e) return json(res, 404, { error: "No encontramos este vehículo. Pregunta en el taller." });
+    return json(res, 200, fichaPublica(e));
+  }
+
+  /* ----- Probar el sistema con datos ficticios ----- */
+  if (ruta === "/api/demo" && metodo === "POST") {
+    const ip = ipDe(req);
+    const min = bloqueado("demo:" + ip);
+    if (min) return json(res, 429, { error: "Abriste muchas pruebas seguidas. Intenta en " + min + " min." });
+    const r = intentos.get("demoN:" + ip) || { fallos: 0, bloqueadoHasta: 0 };
+    r.fallos++; intentos.set("demoN:" + ip, r);
+    if (r.fallos >= 15) { intentos.set("demo:" + ip, { fallos: 0, bloqueadoHasta: Date.now() + 3600e3 }); intentos.delete("demoN:" + ip); }
+    if (demos.size >= 300) { const viejo = [...demos.entries()].sort((a, b) => a[1].expira - b[1].expira)[0]; demos.delete(viejo[0]); sesiones.delete(viejo[0]); }
+    const b = await leerCuerpo(req, 1024);
+    const rol = b.rol === "admin" ? "admin" : "cliente";
+    const token = crypto.randomBytes(32).toString("base64url");
+    const expira = Date.now() + DEMO_HORAS * 3600e3;
+    const base = datosDemo();
+    demos.set(token, { db: base, expira });
+    const usuario = rol === "admin" ? "taller.demo" : "cliente.demo";
+    sesiones.set(token, { usuario, rol, demo: true, expira });
+    const u = base.usuarios.find(x => x.usuario === usuario);
+    return json(res, 200, { usuario, rol, nombre: u.nombre, demo: true }, { "Set-Cookie": cookieSesion(req, token, DEMO_HORAS * 3600) });
+  }
+
   /* ----- Registro de clientes (público) ----- */
   if (ruta === "/api/registro" && metodo === "POST") {
     const ip = ipDe(req);
@@ -277,17 +371,26 @@ async function api(req, res, ruta) {
   }
 
   const s = sesionDe(req);
+  const demo = s && s.demo ? demos.get(s.token) : null;
+  if (s && s.demo && !demo) { sesiones.delete(s.token); return json(res, 401, { error: "La prueba terminó. Vuelve a abrirla." }); }
+  return apiConSesion(req, res, ruta, s, demo ? demo.db : db, demo ? async () => {} : guardar);
+}
+
+// Aquí "db" y "guardar" son la base real o la copia de prueba de la sesión
+async function apiConSesion(req, res, ruta, s, db, guardar) {
+  const metodo = req.method;
   if (ruta === "/api/sesion" && metodo === "GET") {
     if (!s) return json(res, 200, { usuario: null });
     const u = db.usuarios.find(x => x.usuario === s.usuario);
-    return json(res, 200, { usuario: s.usuario, rol: s.rol, nombre: (u && u.nombre) || "" });
+    return json(res, 200, { usuario: s.usuario, rol: s.rol, nombre: (u && u.nombre) || "", demo: !!s.demo });
   }
   if (ruta === "/api/logout" && metodo === "POST") {
-    if (s) sesiones.delete(s.token);
+    if (s) { sesiones.delete(s.token); demos.delete(s.token); }
     return json(res, 200, { ok: true }, { "Set-Cookie": cookieSesion(req, "", 0) });
   }
   if (!s) return json(res, 401, { error: "Inicia sesión" });
 
+  if (ruta === "/api/password" && metodo === "POST" && s.demo) return json(res, 403, { error: "En la prueba no se cambian contraseñas." });
   if (ruta === "/api/password" && metodo === "POST") {
     const b = await leerCuerpo(req, 4096);
     const u = db.usuarios.find(x => x.usuario === s.usuario);
@@ -312,7 +415,11 @@ async function api(req, res, ruta) {
     const mios = arr => verificado && tel.length === 10 ? arr.filter(x => digitos(x.telefono) === tel || x.usuario === s.usuario) : arr.filter(x => x.usuario === s.usuario);
     return json(res, 200, {
       nombre: (u && u.nombre) || "", telefono: (u && u.telefono) || "", verificado,
-      expedientes: (verificado ? mios(db.expedientes) : []).map(({ id, vehiculo, anio, placas, km, estado, notas, creado }) => ({ id, vehiculo, anio, placas, km, estado, notas, creado })),
+      expedientes: (verificado ? mios(db.expedientes) : []).map(e => {
+        if (!e.qr) e.qr = (s.demo ? "demo" : "") + nuevoQr();
+        const f = fichaPublica(e);
+        return { id: e.id, vehiculo: e.vehiculo, anio: e.anio, placas: e.placas, km: e.km, estado: e.estado, notas: e.notas, creado: e.creado, qr: e.qr, proximo: f.proximo, servicios: f.servicios };
+      }),
       citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas, respuesta }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas, respuesta: respuesta || "" }))
     });
   }
@@ -340,7 +447,7 @@ async function api(req, res, ruta) {
     return json(res, 200, db.usuarios.filter(u => u.rol === "cliente").map(({ usuario, nombre, telefono, creado, verificado, origen }) => ({ usuario, nombre, telefono, creado, verificado: verificado !== false, origen: origen || "taller" })));
   }
   if (ruta === "/api/usuarios" && metodo === "POST") {
-    const datos = await validarCliente(await leerCuerpo(req, 4096));
+    const datos = await validarCliente(await leerCuerpo(req, 4096), db);
     if (datos.error) return json(res, datos.status || 400, { error: datos.error });
     db.usuarios.push({ ...datos, rol: "cliente", verificado: true, origen: "taller", creado: new Date().toISOString() });
     await guardar();
@@ -383,12 +490,46 @@ async function api(req, res, ruta) {
     if (metodo === "POST") {
       const b = await leerCuerpo(req, 5 * 1024 * 1024);
       if (b.tipo !== "autolab-respaldo" || !Array.isArray(b.expedientes) || !Array.isArray(b.citas)) return json(res, 400, { error: "Respaldo no válido" });
-      const conId = (col, arr) => arr.slice(0, 20000).map(x => ({ ...limpiar(col, x || {}, false), id: idValido(x && x.id) ? x.id : nuevoId() }));
+      const conId = (col, arr) => arr.slice(0, 20000).map(x => {
+        const it = { ...limpiar(col, x || {}, false), id: idValido(x && x.id) ? x.id : nuevoId() };
+        if (col === "expedientes") {
+          it.qr = qrValido(x && x.qr) ? x.qr : nuevoQr();
+          it.servicios = Array.isArray(x && x.servicios) ? x.servicios.slice(0, 200).map(sv => ({ ...limpiarServicio(sv), id: idValido(sv && sv.id) ? sv.id : nuevoId() })) : [];
+        }
+        if (col === "citas") for (const k of ["usuario", "origen"]) if (x && typeof x[k] === "string") it[k] = x[k].slice(0, 40);
+        return it;
+      });
       db.expedientes = conId("expedientes", b.expedientes);
       db.citas = conId("citas", b.citas);
       await guardar();
       return json(res, 200, { expedientes: db.expedientes.length, citas: db.citas.length });
     }
+  }
+
+  const ms = ruta.match(/^\/api\/expedientes\/([a-z0-9]{6,40})\/(servicios|qr)(?:\/([a-z0-9]{6,40}))?$/i);
+  if (ms) {
+    const e = db.expedientes.find(x => x.id === ms[1]);
+    if (!e) return json(res, 404, { error: "No existe ese expediente" });
+    if (!Array.isArray(e.servicios)) e.servicios = [];
+    if (ms[2] === "qr" && metodo === "POST") {
+      if (!e.qr) { e.qr = (s.demo ? "demo" : "") + nuevoQr(); await guardar(); }
+      return json(res, 200, { qr: e.qr });
+    }
+    if (ms[2] === "servicios" && !ms[3] && metodo === "POST") {
+      const sv = { ...limpiarServicio(await leerCuerpo(req, 8192)), id: nuevoId(), creado: new Date().toISOString() };
+      e.servicios.unshift(sv);
+      e.servicios.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+      if (sv.km && (!e.km || Number(sv.km) >= Number(e.km))) e.km = sv.km;
+      if (!e.qr) e.qr = (s.demo ? "demo" : "") + nuevoQr();
+      await guardar();
+      return json(res, 201, e);
+    }
+    if (ms[2] === "servicios" && ms[3] && metodo === "DELETE") {
+      e.servicios = e.servicios.filter(x => x.id !== ms[3]);
+      await guardar();
+      return json(res, 200, e);
+    }
+    return json(res, 404, { error: "Ruta no encontrada" });
   }
 
   const m = ruta.match(/^\/api\/(expedientes|citas)(?:\/([^/]+))?$/);
@@ -398,6 +539,7 @@ async function api(req, res, ruta) {
     if (!id && metodo === "POST") {
       const item = { ...limpiar(col, await leerCuerpo(req), false), id: nuevoId() };
       if (!item.creado) item.creado = new Date().toISOString();
+      if (col === "expedientes") { item.qr = (s.demo ? "demo" : "") + nuevoQr(); item.servicios = []; }
       db[col].unshift(item);
       await guardar();
       return json(res, 201, item);
@@ -454,6 +596,7 @@ const servidor = http.createServer(async (req, res) => {
   try { ruta = decodeURIComponent(new URL(req.url, "http://x").pathname); }
   catch { res.writeHead(400); return res.end("Solicitud inválida"); }
   if (ruta === "/salud") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
+  if (/^\/v\/[A-Za-z0-9_-]{16,40}\/?$/.test(ruta)) return estatico(req, res, "/vehiculo.html");
   if (ruta.startsWith("/api/")) {
     try { await api(req, res, ruta); }
     catch (e) {

@@ -437,6 +437,46 @@
     }
     @media (max-width: 1100px) { .nav-login { text-align: center; margin-top: 8px; } }
 
+    /* Historial de servicios y etiqueta QR */
+    .serv-resumen { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 0.86rem; }
+    .serv-resumen .prox { color: #fbbf24; font-weight: 600; }
+    .serv-resumen summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .serv-linea { padding: 6px 0; border-top: 1px solid var(--border); color: var(--muted); }
+    .serv-linea b { color: var(--text); }
+    .serv-linea .link-btn { margin: 0 0 0 6px; font-size: 0.78rem; }
+    .etiquetas { display: grid; gap: 14px; justify-items: center; }
+    .etq { width: 340px; max-width: 100%; border-radius: 14px; padding: 14px 16px; background: linear-gradient(160deg, #1e3a8a, #172554); color: #fff;
+      display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,0.45); border: 2px solid #1e40af; }
+    .etq .qr { background: #fff; border-radius: 8px; padding: 6px; width: 112px; height: 112px; }
+    .etq .qr svg { width: 100%; height: 100%; display: block; }
+    .etq h4 { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 1.6rem; line-height: 1; letter-spacing: 1px; }
+    .etq h4 i { color: #f87171; font-style: normal; }
+    .etq .placas { font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 1.25rem; margin-top: 6px; letter-spacing: 2px; }
+    .etq p { font-size: 0.72rem; opacity: 0.85; margin: 4px 0 0; line-height: 1.3; }
+    .etq .prox { margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #fde68a; }
+    .etq.chica { width: 240px; grid-template-columns: auto 1fr; padding: 10px 12px; }
+    .etq.chica .qr { width: 78px; height: 78px; padding: 4px; }
+    .etq.chica h4 { font-size: 1.15rem; }
+    .etq.chica .placas { font-size: 1rem; }
+    #zonaImpresion { display: none; }
+    @media print {
+      @page { margin: 12mm; }
+      html, body { background: #fff !important; }
+      body > *:not(#zonaImpresion) { display: none !important; }
+      #zonaImpresion { display: block !important; }
+      #zonaImpresion .etiquetas { justify-items: start; gap: 8mm; }
+      #zonaImpresion .etq { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #zonaImpresion .etq:first-child { width: 95mm; }
+      #zonaImpresion .etq.chica { width: 70mm; }
+    }
+    .demo-banda { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 140; background: #fbbf24; color: #111; font-weight: 700; font-size: 0.85rem;
+      padding: 8px 10px 8px 16px; border-radius: 99px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 24px); }
+    .demo-banda button { background: #111; color: #fff; border: 0; border-radius: 99px; padding: 6px 12px; font-weight: 700; cursor: pointer; font-size: 0.8rem; white-space: nowrap; }
+    .login-demo { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .login-demo p { color: var(--muted); font-size: 0.82rem; margin: 0 0 8px; }
+    .login-demo .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .login-demo .btn { margin: 0 !important; width: 100%; padding: 10px 8px; font-size: 0.85rem; }
+
     /* Resumen del administrador */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
@@ -469,7 +509,8 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     /* Animación de recuadros */
-    .js-anim .anim { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+    .js-anim .anim { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(28px); transform-origin: 50% 0; transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(.2,.8,.2,1); }
+    .inclina { transition: transform 0.12s ease-out !important; }
     .js-anim .anim.visto { opacity: 1; transform: none; }
     .toca { animation: toca 0.38s ease-out; }
     @keyframes toca { 0% { transform: scale(1); } 35% { transform: scale(0.975); box-shadow: 0 0 0 2px var(--red), 0 8px 24px rgba(220, 38, 38, 0.18); } 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; } }
@@ -715,6 +756,13 @@
             <span>¿No tienes cuenta?</span>
             <button type="button" id="heroCrearCuenta">Crear cuenta</button>
           </div>
+          <div class="login-demo">
+            <p>¿Quieres conocerlo? Pruébalo con datos ficticios, sin crear cuenta:</p>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline" data-demo="admin">Probar como taller</button>
+              <button type="button" class="btn btn-outline" data-demo="cliente">Probar como cliente</button>
+            </div>
+          </div>
         </form>
         <div id="heroSesion" class="login-ok" hidden>
           <h2 id="heroSaludo">Hola</h2>
@@ -758,9 +806,10 @@
     .scrolly { position: relative; height: 520vh; margin-top: -1px; background:
       radial-gradient(ellipse 70% 45% at 50% 38%, rgba(251, 191, 36, 0.09), transparent 70%),
       radial-gradient(ellipse 60% 40% at 50% 100%, rgba(220, 38, 38, 0.10), transparent 70%), #0b0b0c; }
-    .scrolly-stage { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); overflow: hidden; display: grid; place-items: center; }
-    .sc-titulos { position: absolute; top: 5%; left: 0; right: 0; height: 120px; text-align: center; pointer-events: none; }
-    .sc-titulo { position: absolute; inset: 0; will-change: transform, opacity; }
+    .scrolly-stage { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); overflow: hidden; display: grid; place-items: center; perspective: 1100px; perspective-origin: 50% 45%; }
+    .sc-escena { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; }
+    .sc-titulos { position: absolute; top: 5%; left: 0; right: 0; height: 120px; text-align: center; pointer-events: none; perspective: 600px; }
+    .sc-titulo { position: absolute; inset: 0; will-change: transform, opacity; transform-origin: 50% 100%; backface-visibility: hidden; }
     .sc-titulo h2 { font-family: "Oswald", "Arial Narrow", "Roboto Condensed", sans-serif; font-stretch: condensed; font-weight: 700; text-transform: uppercase;
       font-size: clamp(2.2rem, 6.2vw, 4.4rem); line-height: 1; letter-spacing: 0.5px; color: #f5f5f5; text-shadow: 0 4px 30px rgba(0,0,0,0.6); }
     .sc-titulo p { margin-top: 10px; display: inline-flex; align-items: center; gap: 14px; color: #fbbf24; font-weight: 700; letter-spacing: 3px; font-size: 0.8rem; text-transform: uppercase; }
@@ -774,13 +823,34 @@
     .sc-frase span b { color: #fff; font-weight: 700; }
 
     /* Pieza protagonista del primer paso */
-    .sc-heroe { position: absolute; width: min(46vh, 70vw); aspect-ratio: 1; will-change: transform, opacity; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.65)); }
-    .sc-heroe svg { width: 100%; height: 100%; }
+    .sc-heroe { position: absolute; width: 1px; height: 1px; transform-style: preserve-3d; }
+    .cil { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+    .cil .cara { position: absolute; left: 0; top: 0; backface-visibility: hidden;
+      background: linear-gradient(to bottom, transparent 37%, #b91c1c 37%, #ef4444 50%, #b91c1c 63%, transparent 63%),
+                  repeating-linear-gradient(90deg, #4a4a50 0 3px, #2a2a2e 3px 7px); }
+    .cil .cara span { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; color: #fff;
+      font: 700 clamp(14px, 3.4vh, 26px)/1 "Oswald", "Arial Narrow", sans-serif; }
+    .cil .tapa { position: absolute; left: 0; top: 0; border-radius: 50%;
+      background: radial-gradient(circle, #0d0d0f 0 17%, #6b6b72 18% 30%, #b8b8be 31% 33%, #8a8a90 34% 92%, #55555a 93%); }
+    .cil .tapa.abajo { background: radial-gradient(circle, #3a3a3e 0 80%, #232326 81%); }
+    .sc-sombra { position: absolute; width: min(40vh, 60vw); height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.7), transparent); filter: blur(6px); will-change: transform, opacity; }
 
     /* Celular */
     .sc-cel { position: absolute; width: min(26vh, 72vw); max-width: 300px; margin-top: 7vh; aspect-ratio: 9 / 18.6; border-radius: 44px; padding: 10px;
-      background: linear-gradient(145deg, #3a3a3c, #121214 45%, #2a2a2c); box-shadow: 0 0 0 1.5px #4a4a4e, 0 40px 80px rgba(0,0,0,0.7), 0 0 60px rgba(251,191,36,0.08);
-      will-change: transform, opacity; }
+      background: linear-gradient(145deg, #3a3a3c, #121214 45%, #2a2a2c); box-shadow: inset 0 0 0 1.5px #4a4a4e;
+      transform-style: preserve-3d; }
+    .sc-canto { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #2a2a2e, #4a4a50 50%, #2a2a2e); }
+    .sc-espalda { position: absolute; inset: 0; border-radius: inherit; transform: translateZ(-13px) rotateY(180deg); backface-visibility: hidden;
+      background: linear-gradient(150deg, #3b0a0a, #1a0505 50%, #2a0808); box-shadow: inset 0 0 0 1.5px #5a1a1a; display: grid; place-items: center; }
+    .sc-espalda b { font: 700 1.6rem/1 "Oswald", "Arial Narrow", sans-serif; letter-spacing: 3px; color: #f5f5f5; }
+    .sc-espalda b i { color: var(--red); font-style: normal; }
+    .sc-espalda .cam { position: absolute; top: 16px; left: 16px; width: 34%; aspect-ratio: 1; border-radius: 26%; background: #111; box-shadow: inset 0 0 0 2px #333; }
+    .sc-espalda .cam::before, .sc-espalda .cam::after { content: ""; position: absolute; width: 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #334155 0 30%, #0b0b0d 35%); box-shadow: 0 0 0 2px #2a2a2e; }
+    .sc-espalda .cam::before { top: 9%; left: 9%; } .sc-espalda .cam::after { bottom: 9%; right: 9%; }
+    .sc-pantalla { backface-visibility: hidden; transform: translateZ(1px); }
+    .sc-cuerpo { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; }
+    .sc-brillo { position: absolute; inset: 10px; border-radius: 35px; pointer-events: none; transform: translateZ(2px); backface-visibility: hidden;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.10) 45%, transparent 60%); background-size: 250% 100%; }
     .sc-cel::before { content: ""; position: absolute; top: 18px; left: 50%; width: 30%; height: 18px; transform: translateX(-50%); background: #050505; border-radius: 12px; z-index: 3; }
     .sc-pantalla { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: #111113; }
     .sc-screen { position: absolute; inset: 0; padding: 46px 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #e5e5e5; will-change: transform, opacity; }
@@ -819,7 +889,8 @@
     .sc-barra i { display: block; height: 100%; width: var(--avance, 0%); background: linear-gradient(90deg, var(--red), #fbbf24); border-radius: 9px; }
 
     /* Piezas flotantes */
-    .sc-pieza { position: absolute; will-change: transform, opacity; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.6)); pointer-events: none; }
+    .sc-pieza { position: absolute; will-change: transform, opacity; pointer-events: none; }
+    .sc-pieza svg { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.6)); }
     .sc-pieza svg { width: 100%; height: 100%; display: block; }
 
     /* Progreso */
@@ -851,6 +922,7 @@
         <div class="sc-titulo"><h2>Listo para entregar</h2><p>Con todo registrado</p></div>
       </div>
 
+      <div class="sc-escena">
       <div class="sc-pieza" data-p="botella" style="width: min(17vh, 26vw); aspect-ratio: 0.72;">
         <svg viewBox="0 0 120 166" aria-hidden="true"><defs><linearGradient id="gBot" x1="0" x2="1"><stop offset="0" stop-color="#cfcfd4"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#9c9ca3"/></linearGradient></defs>
           <rect x="40" y="2" width="30" height="20" rx="4" fill="#1a1a1a"/><path d="M30 22h50l8 16H22z" fill="url(#gBot)"/>
@@ -879,23 +951,12 @@
           <rect x="18" y="104" width="4" height="14" fill="#c8c8cc"/><path d="M14 118h12v4h-12z" fill="#9c9ca3"/></svg>
       </div>
 
-      <div class="sc-heroe" aria-hidden="true">
-        <svg viewBox="0 0 200 200"><defs>
-          <linearGradient id="gH1" x1="0" x2="1"><stop offset="0" stop-color="#1e1e22"/><stop offset=".35" stop-color="#6b6b72"/><stop offset=".55" stop-color="#9a9aa2"/><stop offset="1" stop-color="#18181b"/></linearGradient>
-          <linearGradient id="gH2" x1="0" x2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".5" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
-          <radialGradient id="gHalo"><stop offset="0" stop-color="#fbbf24" stop-opacity=".35"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient></defs>
-          <circle cx="100" cy="100" r="98" fill="url(#gHalo)"/>
-          <g transform="rotate(-18 100 100)">
-            <rect x="50" y="40" width="100" height="128" rx="14" fill="url(#gH1)"/>
-            <g stroke="#0d0d0f" stroke-width="2.4" opacity=".6"><path d="M62 50v108M72 50v108M82 50v108M92 50v108M102 50v108M112 50v108M122 50v108M132 50v108M142 50v108"/></g>
-            <rect x="50" y="86" width="100" height="34" fill="url(#gH2)"/>
-            <text x="100" y="109" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="700" font-size="17" fill="#fff" letter-spacing="1">AUTOLAB</text>
-            <ellipse cx="100" cy="40" rx="50" ry="11" fill="#a8a8ae"/><ellipse cx="100" cy="40" rx="34" ry="7" fill="#6b6b72"/><ellipse cx="100" cy="40" rx="15" ry="3.6" fill="#111"/>
-            <g fill="#2a2a2e"><circle cx="76" cy="40" r="2.6"/><circle cx="124" cy="40" r="2.6"/><circle cx="100" cy="47" r="2.6"/><circle cx="100" cy="33" r="2.6"/></g>
-          </g></svg>
-      </div>
+      <div class="sc-sombra" aria-hidden="true"></div>
+      <div class="sc-heroe" aria-hidden="true"><div class="cil" id="scCil"></div></div>
 
       <div class="sc-cel" aria-hidden="true">
+        <div class="sc-cuerpo"></div>
+        <div class="sc-espalda"><div class="cam"></div><b>AUTO<i>LAB</i></b></div>
         <div class="sc-pantalla">
           <!-- 1 · Agenda -->
           <div class="sc-screen">
@@ -939,7 +1000,10 @@
             <div class="sc-btn verde">✓ Listo para entrega</div>
           </div>
         </div>
+        <div class="sc-brillo"></div>
       </div>
+
+      </div><!-- /sc-escena -->
 
       <div class="sc-frases" aria-hidden="true">
         <div class="sc-frase"><span>¿Qué le hacen <b>a tu auto</b>?</span></div>
@@ -968,6 +1032,43 @@
     const $$ = s => [...sec.querySelectorAll(s)];
     const titulos = $$(".sc-titulo"), frases = $$(".sc-frase"), pantallas = $$(".sc-screen"), puntos = $$(".sc-progreso i");
     const heroe = sec.querySelector(".sc-heroe"), cel = sec.querySelector(".sc-cel"), cta = document.getElementById("scCta");
+    const sombra = sec.querySelector(".sc-sombra"), brillo = sec.querySelector(".sc-brillo");
+
+    /* Cilindro 3D (filtro de aceite): 24 caras + tapas, la luz cambia con el giro */
+    const cil = document.getElementById("scCil"), CARAS = 24, LETRAS = "AUTOLAB";
+    const caras = [];
+    for (let i = 0; i < CARAS; i++) {
+      const c = document.createElement("div"); c.className = "cara";
+      if (i < LETRAS.length) { const t = document.createElement("span"); t.textContent = LETRAS[i]; c.appendChild(t); }
+      cil.appendChild(c); caras.push(c);
+    }
+    const tapa = document.createElement("div"); tapa.className = "tapa"; cil.appendChild(tapa);
+    const fondo = document.createElement("div"); fondo.className = "tapa abajo"; cil.appendChild(fondo);
+    let R = 100, ALTO = 160;
+    function armarCilindro() {
+      R = Math.round(Math.min(innerHeight * 0.13, innerWidth * 0.2));
+      ALTO = Math.round(R * 1.55);
+      const ancho = 2 * R * Math.tan(Math.PI / CARAS) + 1;
+      caras.forEach((c, i) => {
+        c.style.width = ancho + "px"; c.style.height = ALTO + "px";
+        c.style.transform = `translate(${-ancho / 2}px, ${-ALTO / 2}px) rotateY(${i * 360 / CARAS}deg) translateZ(${R}px)`;
+      });
+      for (const [t, z] of [[tapa, ALTO / 2], [fondo, -ALTO / 2]]) {
+        t.style.width = t.style.height = 2 * R + "px";
+        t.style.transform = `translate(${-R}px, ${-R}px) rotateX(90deg) translateZ(${z}px)`;
+      }
+    }
+    armarCilindro();
+    const cuerpo = sec.querySelector(".sc-cuerpo");
+    for (let i = 1; i <= 12; i++) { const c = document.createElement("div"); c.className = "sc-canto"; c.style.transform = `translateZ(${-i}px)`; cuerpo.appendChild(c); }
+
+    /* Ángulo del celular por posición del scroll: se inclina en cada paso y da una vuelta completa para cambiar de pantalla */
+    const GIRO = [[0.75, -38], [1.0, -16], [1.5, -14], [1.75, 6], [2.0, 14], [2.5, 12], [3.0, 350], [3.5, 348], [4.0, 360], [5, 360]];
+    const anguloCel = v => {
+      if (v <= GIRO[0][0]) return GIRO[0][1];
+      for (let k = 1; k < GIRO.length; k++) if (v <= GIRO[k][0]) { const [a, x] = GIRO[k - 1], [b, y] = GIRO[k]; return x + (y - x) * suave((v - a) / (b - a)); }
+      return GIRO[GIRO.length - 1][1];
+    };
     const piezas = Object.fromEntries($$(".sc-pieza").map(p => [p.dataset.p, p]));
     const avance = document.getElementById("scAvance");
     const pasosEstado = [document.getElementById("scPasoRep"), document.getElementById("scPasoRef"), document.getElementById("scPasoListo")];
@@ -987,6 +1088,8 @@
       if (d < SOST) return 1;                        // se sostiene (respira)
       return 1 - tramo(d, SOST, SAL);                // sale
     };
+    // Las pantallas del celular se funden entre sí (se enciman un poco) para que nunca se vea apagado
+    const pesoP = (s, i) => { const d = s - i; if (d < -0.35) return 0; if (d < -0.1) return tramo(d, -0.35, -0.1); if (d < 0.6) return 1; return 1 - tramo(d, 0.6, 0.85); };
     const desliz = (s, i) => { const d = s - i; return d < 0 ? d / ENT : Math.max(0, (d - SOST) / (SAL - SOST)); };  // -1 … 0 … 1
     // Dónde se mueve cada pieza flotante: [x vw, y vh, rot, escala] por paso
     const ruta = {
@@ -995,10 +1098,11 @@
       disco: [[30, -18, 0, 0.9], [33, 18, 120, 1], [29, -18, 240, 0.95], [31, 16, 360, 1], [30, -12, 480, 1.05]],
       bujia: [[-26, 22, 18, 1], [-30, -22, 34, 1], [-24, 20, 8, 1], [-29, -20, 26, 1], [-25, 22, 14, 1]]
     };
+    const PROF = { botella: 90, filtro: -180, disco: -70, bujia: 150 };   // profundidad de cada pieza (parallax 3D)
     let ultimo = -1, pendiente = false, visible = false;
     const escenario = sec.querySelector(".scrolly-stage"), encabezado = document.querySelector("header");
     let hdr = 64;
-    const medir = () => { hdr = encabezado ? encabezado.offsetHeight : 64; escenario.style.top = hdr + "px"; escenario.style.height = `calc(100svh - ${hdr}px)`; };
+    const medir = () => { hdr = encabezado ? encabezado.offsetHeight : 64; escenario.style.top = hdr + "px"; escenario.style.height = `calc(100svh - ${hdr}px)`; armarCilindro(); };
     medir();
     if (encabezado && "ResizeObserver" in window) new ResizeObserver(() => { medir(); pedir(); }).observe(encabezado);
     addEventListener("load", () => { medir(); pedir(); });
@@ -1009,19 +1113,28 @@
       const p = clamp((hdr - r.top) / Math.max(1, recorrido));
       const s = p * (N - 0.35);                                   // posición en pasos (0 … N-1 y un poco)
       const movil = innerWidth < 720;
-      titulos.forEach((t, i) => { const w = i === N - 1 ? Math.min(1, peso(s, i) + (s > i ? 1 : 0)) : peso(s, i), k = i === N - 1 && s > i ? 0 : desliz(s, i); t.style.opacity = w; t.style.transform = `translateY(${-k * 34}px) scale(${0.97 + w * 0.03})`; });
+      titulos.forEach((t, i) => { const w = i === N - 1 ? Math.min(1, peso(s, i) + (s > i ? 1 : 0)) : peso(s, i), k = i === N - 1 && s > i ? 0 : desliz(s, i); t.style.opacity = w; t.style.transform = `translateY(${-k * 26}px) rotateX(${quieto ? 0 : k * 75}deg)`; });
       frases.forEach((f, i) => { const w = peso(s, i), k = desliz(s, i); f.style.opacity = w; f.style.transform = `translateY(${-k * 22}px)`; });
       // Paso 0: la pieza protagonista gira y se aleja cuando entra el celular
       const sal = tramo(s, SOST, SAL);
-      heroe.style.opacity = 1 - sal;
-      heroe.style.transform = `translateY(${-sal * 18}vh) rotate(${quieto ? 0 : s * 40}deg) scale(${1 + (quieto ? 0 : s * 0.25) - sal * 0.5})`;
+      const giro = quieto ? 30 : 30 + s * 220;
+      heroe.style.opacity = sal > 0.001 ? 1 - sal : "";
+      heroe.style.visibility = sal > 0.999 ? "hidden" : "visible";
+      heroe.style.transform = `translate3d(0, ${-sal * 16}vh, ${(quieto ? 0 : s * 160) - sal * 500}px) rotateX(-16deg) rotateZ(${-14 + s * 10}deg) rotateY(${giro}deg)`;
+      sombra.style.opacity = (1 - sal) * 0.9;
+      sombra.style.transform = `translateY(${R * 0.95 + 10}px) scale(${1 - sal * 0.6})`;
+      // Luz: cada cara se ilumina según hacia dónde mira
+      caras.forEach((c, i) => { const a = (i * 360 / CARAS + giro) * Math.PI / 180; c.style.filter = `brightness(${(0.42 + 0.78 * Math.max(0, Math.cos(a - 0.6))).toFixed(2)})`; });
       const ent = salida(clamp((s - SAL) / (1 - SAL + 0.15)));
       const finCel = tramo(s, N - 1 + 0.2, N - 0.35);
-      cel.style.opacity = ent;
-      cel.style.transform = `translateY(${(1 - ent) * 70}vh) rotate(${(1 - ent) * 8 - finCel * 0}deg) scale(${0.92 + ent * 0.08 - finCel * 0.06})`;
+      const opCel = Math.min(1, ent * 1.6);
+      cel.style.opacity = opCel < 0.999 ? opCel : "";
+      const rotY = quieto ? 0 : anguloCel(s), rotX = quieto ? 0 : (1 - ent) * 30 + Math.sin(s * 2.1) * 4;
+      cel.style.transform = `translate3d(0, ${(1 - ent) * 60}vh, ${(1 - ent) * -260 + finCel * -40}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${(1 - ent) * -10}deg)`;
+      brillo.style.backgroundPosition = `${100 - ((rotY % 360) + 40) * 0.9}% 0`;
       pantallas.forEach((pn, i) => {
         const ultima = i === pantallas.length - 1 && s > i + 1;
-        const w = ultima ? 1 : i === 0 ? (s < 1 ? 1 : peso(s, i + 1)) : peso(s, i + 1);
+        const w = ultima ? 1 : i === 0 ? (s < 1 ? 1 : pesoP(s, i + 1)) : pesoP(s, i + 1);
         const k = (i === 0 && s < 1) || ultima ? 0 : desliz(s, i + 1);
         pn.style.opacity = w;
         pn.style.transform = `translateX(${-k * 30}%)`;
@@ -1044,7 +1157,8 @@
         const escX = movil ? 1.55 : 1;
         const flota = quieto ? 0 : Math.sin(s * 2.4 + nombre.length) * 1.4;
         el.style.opacity = tramo(s, 0.15, 0.6) * (movil ? 0.85 : 1);
-        el.style.transform = `translate(${L(0) * escX}vw, ${L(1) + flota}vh) rotate(${quieto ? a[2] : L(2) + s * 14}deg) scale(${L(3)})`;
+        const z = PROF[nombre];
+        el.style.transform = `translate3d(${L(0) * escX}vw, ${L(1) + flota}vh, ${z}px) rotateZ(${quieto ? a[2] : L(2) + s * 14}deg) rotateY(${quieto ? 0 : Math.sin(s * 1.7 + z) * 55}deg) rotateX(${quieto ? 0 : Math.cos(s * 1.3 + z) * 30}deg) scale(${L(3)})`;
       }
       const act = Math.min(N - 1, Math.round(s));
       if (act !== ultimo) { puntos.forEach((pt, k) => pt.classList.toggle("on", k === act)); ultimo = act; }
@@ -1481,6 +1595,45 @@
     </form>
   </dialog>
 
+  <dialog id="dlgServicio" class="acceso ancho" aria-labelledby="servTitulo">
+    <form id="servForm" novalidate>
+      <h3 id="servTitulo">Registrar servicio</h3>
+      <p id="servDetalle"></p>
+      <div class="form-row">
+        <div><label for="svFecha">Fecha</label><input type="date" id="svFecha" required /></div>
+        <div><label for="svKm">Kilometraje actual</label><input type="text" id="svKm" inputmode="numeric" maxlength="9" placeholder="Ej. 71800" /></div>
+      </div>
+      <div class="form-row">
+        <div><label for="svAceite">Aceite</label><input type="text" id="svAceite" maxlength="40" placeholder="Ej. 5W-30 sintético" list="listaAceites" /></div>
+        <div><label for="svFiltros">Filtros cambiados</label><input type="text" id="svFiltros" maxlength="80" placeholder="Ej. Aceite y aire" list="listaFiltros" /></div>
+      </div>
+      <datalist id="listaAceites"><option value="5W-30 sintético"></option><option value="5W-20"></option><option value="10W-30"></option><option value="15W-40"></option><option value="0W-20 sintético"></option></datalist>
+      <datalist id="listaFiltros"><option value="Aceite"></option><option value="Aceite y aire"></option><option value="Aceite, aire y gasolina"></option><option value="Aceite, aire y cabina"></option></datalist>
+      <label for="svTrabajos">Trabajos realizados</label>
+      <textarea id="svTrabajos" maxlength="600" placeholder="Ej. Cambio de aceite, revisión de frenos y niveles."></textarea>
+      <div class="form-row">
+        <div><label for="svProxKm">Próximo cambio (km)</label><input type="text" id="svProxKm" inputmode="numeric" maxlength="9" /></div>
+        <div><label for="svProxFecha">Próximo cambio (fecha)</label><input type="date" id="svProxFecha" /></div>
+      </div>
+      <p id="servError" class="acceso-error" role="alert" hidden></p>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
+        <button type="button" class="btn btn-outline" id="servCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar servicio</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dlgQr" class="acceso ancho" aria-labelledby="qrTitulo">
+    <h3 id="qrTitulo">Etiqueta para el parasol</h3>
+    <p>Pégala en el parasol. Al escanearla, el cliente ve desde su celular los kilómetros, los trabajos y el próximo cambio, con el nombre del taller. No muestra su nombre ni su teléfono.</p>
+    <div id="qrVista" class="etiquetas"></div>
+    <div class="btn-group" style="justify-content: flex-end; margin-top: 18px;">
+      <button type="button" class="btn btn-outline" id="qrCerrar">Cerrar</button>
+      <button type="button" class="btn btn-outline" id="qrCopiar">Copiar enlace</button>
+      <a class="btn btn-outline" id="qrAbrir" href="#" target="_blank" rel="noopener noreferrer">Ver como cliente</a>
+      <button type="button" class="btn btn-primary" id="qrImprimir">Imprimir etiqueta</button>
+    </div>
+  </dialog>
+
   <dialog id="dlgRespuesta" class="acceso ancho" aria-labelledby="respTitulo">
     <form id="respForm" novalidate>
       <h3 id="respTitulo">Confirmar cita</h3>
@@ -1512,6 +1665,8 @@
   </dialog>
 
   <div id="toast" class="toast"></div>
+  <div id="zonaImpresion"></div>
+  <script src="/vendor/qrcode.js"></script>
 
   <link rel="stylesheet" href="bot.css" />
   <script src="bot.js" defer></script>
@@ -1794,6 +1949,23 @@
         r.classList.remove("toca"); void r.offsetWidth; r.classList.add("toca");
       });
       document.addEventListener("animationend", ev => { if (ev.animationName === "toca") ev.target.classList.remove("toca"); });
+
+      // Inclinación 3D que sigue al mouse sobre tarjetas, fotos y mapa (solo con mouse)
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        let actual = null;
+        document.addEventListener("pointermove", ev => {
+          const c = ev.target.closest(".card, .photo, .map-box, .login-card");
+          if (actual && actual !== c) { actual.style.transform = ""; actual.classList.remove("inclina"); actual = null; }
+          if (!c || c.closest("#panel, #micuenta, dialog, #citas")) return;
+          const r = c.getBoundingClientRect();
+          const x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+          const fuerza = r.width > 600 ? 4 : 9;
+          c.classList.add("inclina");
+          c.style.transform = `perspective(900px) rotateX(${(-y * fuerza).toFixed(2)}deg) rotateY(${(x * fuerza).toFixed(2)}deg) translateZ(6px)`;
+          actual = c;
+        }, { passive: true });
+        document.addEventListener("pointerleave", () => { if (actual) { actual.style.transform = ""; actual.classList.remove("inclina"); actual = null; } });
+      }
     })();
 
     document.querySelectorAll(".card-link[data-preset]").forEach(card => {
@@ -1845,7 +2017,8 @@
         return {
           async add(obj) { await llamarApi("POST", "/api/" + name, obj); await recargar(); },
           async patch(id, p) { await llamarApi("PATCH", "/api/" + name + "/" + encodeURIComponent(id), p); await recargar(); },
-          async remove(id) { await llamarApi("DELETE", "/api/" + name + "/" + encodeURIComponent(id)); await recargar(); }
+          async remove(id) { await llamarApi("DELETE", "/api/" + name + "/" + encodeURIComponent(id)); await recargar(); },
+          recargar
         };
       }
       if (db) {
@@ -1906,7 +2079,9 @@
           </div>
           <div class="record-meta">${esc(e.cliente)} · ${esc(e.telefono)}</div>
           ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
+          ${resumenServicios(e)}
           <div class="btn-group" style="justify-content: flex-start;">
+            ${api ? '<button type="button" class="btn btn-primary btn-sm" data-action="servicio">Registrar servicio</button><button type="button" class="btn btn-outline btn-sm" data-action="qr">Etiqueta QR</button>' : ""}
             <select data-action="estado" aria-label="Cambiar estado" style="width:auto;">
               ${ESTADOS.map(s => `<option value="${esc(s)}"${s === e.estado ? " selected" : ""}>${esc(s)}</option>`).join("")}
             </select>
@@ -1915,6 +2090,18 @@
           </div>
         </article>`).join("");
       renderResumen();
+    }
+
+    const fmtKm = v => v ? Number(v).toLocaleString("es-MX") + " km" : "";
+    function resumenServicios(e) {
+      const sv = Array.isArray(e.servicios) ? e.servicios : [];
+      if (!sv.length) return api ? '<p class="record-meta">Sin servicios registrados todavía.</p>' : "";
+      const u = sv[0];
+      return `<div class="serv-resumen">
+          <span><b>${plural(sv.length, "servicio", "servicios")}</b> · último ${esc(fmtFecha(u.fecha))}${u.km ? " a " + esc(fmtKm(u.km)) : ""}</span>
+          ${u.proximoKm || u.proximaFecha ? `<span class="prox">Próximo: ${esc([fmtKm(u.proximoKm), u.proximaFecha ? fmtFecha(u.proximaFecha) : ""].filter(Boolean).join(" o "))}</span>` : ""}
+          <details><summary>Ver historial</summary>${sv.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + esc(fmtKm(x.km)) : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}${api ? ` <button type="button" class="link-btn" data-action="borrarServicio" data-sid="${esc(x.id)}">quitar</button>` : ""}</div>`).join("")}</details>
+        </div>`;
     }
 
     const ESTADOS_CITA = ["Agendada", "Confirmada", "Rechazada", "Atendida", "Cancelada", "No asistió"];
@@ -2005,6 +2192,81 @@
     }
 
     function wirePanel() {
+      /* ---- Registrar servicio ---- */
+      const dlgS = document.getElementById("dlgServicio"), formS = document.getElementById("servForm"), errS = document.getElementById("servError");
+      let servExp = null;
+      const hoyLocal = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+      const enMeses = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+      function abrirServicio(e) {
+        servExp = e; formS.reset(); errS.hidden = true;
+        document.getElementById("servDetalle").textContent = [e.vehiculo, e.anio, e.placas ? "· " + e.placas : "", e.cliente ? "· " + e.cliente : ""].join(" ");
+        document.getElementById("svFecha").value = hoyLocal();
+        document.getElementById("svKm").value = e.km || "";
+        const u = (e.servicios || [])[0];
+        if (u) { document.getElementById("svAceite").value = u.aceite || ""; document.getElementById("svFiltros").value = u.filtros || ""; }
+        document.getElementById("svProxFecha").value = enMeses(6);
+        sugerirProx();
+        dlgS.showModal(); document.getElementById("svKm").focus();
+      }
+      function sugerirProx() {
+        const k = Number(String(document.getElementById("svKm").value).replace(/\D/g, ""));
+        const px = document.getElementById("svProxKm");
+        if (k && !px.dataset.tocado) px.value = k + 10000;
+      }
+      document.getElementById("svKm").addEventListener("input", sugerirProx);
+      document.getElementById("svProxKm").addEventListener("input", ev => { ev.target.dataset.tocado = "1"; });
+      document.getElementById("servCancelar").addEventListener("click", () => dlgS.close());
+      formS.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const v = id => document.getElementById(id).value.trim();
+        if (!v("svFecha")) { errS.textContent = "Indica la fecha del servicio."; errS.hidden = false; return; }
+        if (!v("svTrabajos") && !v("svAceite") && !v("svFiltros")) { errS.textContent = "Escribe al menos el aceite, los filtros o los trabajos realizados."; errS.hidden = false; return; }
+        try {
+          await llamarApi("POST", "/api/expedientes/" + encodeURIComponent(servExp.id) + "/servicios", {
+            fecha: v("svFecha"), km: v("svKm"), aceite: v("svAceite"), filtros: v("svFiltros"), trabajos: v("svTrabajos"), proximoKm: v("svProxKm"), proximaFecha: v("svProxFecha")
+          });
+          document.getElementById("svProxKm").dataset.tocado = "";
+          dlgS.close();
+          await stores.exp.recargar();
+          showToast("Servicio registrado. Ya puedes imprimir la etiqueta QR.");
+        } catch (e) { errS.textContent = e.message; errS.hidden = false; }
+      });
+
+      /* ---- Etiqueta QR para el parasol ---- */
+      const dlgQ = document.getElementById("dlgQr");
+      let urlQr = "";
+      function svgQr(texto) {
+        if (typeof qrcode !== "function") return '<div style="color:#111;font-size:11px;padding:8px">No se pudo generar el QR</div>';
+        const q = qrcode(0, "M"); q.addData(texto); q.make();
+        return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      }
+      function etiquetaHtml(e, url) {
+        const u = (e.servicios || [])[0];
+        const prox = u && (u.proximoKm || u.proximaFecha) ? "Próximo cambio: " + [fmtKm(u.proximoKm), u.proximaFecha ? fmtFecha(u.proximaFecha) : ""].filter(Boolean).join(" o ") : "";
+        const qr = svgQr(url);
+        return `<div class="etq"><div><h4>AUTO<i>LAB</i></h4><div class="placas">${esc(e.placas || "")}</div><p>${esc(e.vehiculo || "")} ${esc(e.anio || "")}</p>${prox ? `<div class="prox">${esc(prox)}</div>` : ""}<p>Escanea para ver el historial de tu vehículo · 452 252 7996</p></div><div class="qr">${qr}</div></div>
+          <div class="etq chica"><div class="qr">${qr}</div><div><h4>AUTO<i>LAB</i></h4><div class="placas">${esc(e.placas || "")}</div><p>Historial y próximo servicio</p></div></div>`;
+      }
+      async function abrirQr(e) {
+        try {
+          const r = await llamarApi("POST", "/api/expedientes/" + encodeURIComponent(e.id) + "/qr");
+          e.qr = r.qr;
+        } catch (er) { return showToast(er.message); }
+        urlQr = location.origin + "/v/" + e.qr;
+        document.getElementById("qrVista").innerHTML = etiquetaHtml(e, urlQr);
+        document.getElementById("qrAbrir").href = urlQr;
+        dlgQ.showModal();
+      }
+      document.getElementById("qrCerrar").addEventListener("click", () => dlgQ.close());
+      document.getElementById("qrCopiar").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(urlQr); showToast("Enlace copiado"); } catch (e) { prompt("Copia el enlace:", urlQr); }
+      });
+      document.getElementById("qrImprimir").addEventListener("click", () => {
+        document.getElementById("zonaImpresion").innerHTML = '<div class="etiquetas">' + document.getElementById("qrVista").innerHTML + "</div>";
+        dlgQ.close();
+        setTimeout(() => window.print(), 60);
+      });
+
       let editandoExp = null;
       const camposExp = { expCliente: "cliente", expTelefono: "telefono", expVehiculo: "vehiculo", expAnio: "anio", expPlacas: "placas", expKm: "km", expEstado: "estado", expNotas: "notas" };
       function modoExp(id) {
@@ -2039,6 +2301,17 @@
         catch (e) { showToast("No se pudo actualizar"); }
       });
       listaExp.addEventListener("click", async ev => {
+        const itemE = ev.target.closest(".record-item");
+        const expE = itemE && expedientes.find(x => x.id === itemE.dataset.id);
+        if (expE && ev.target.closest('[data-action="servicio"]')) return abrirServicio(expE);
+        if (expE && ev.target.closest('[data-action="qr"]')) return abrirQr(expE);
+        const bs = ev.target.closest('[data-action="borrarServicio"]');
+        if (expE && bs) {
+          if (!confirm("¿Quitar este servicio del historial?")) return;
+          try { await llamarApi("DELETE", "/api/expedientes/" + encodeURIComponent(expE.id) + "/servicios/" + encodeURIComponent(bs.dataset.sid)); await stores.exp.recargar(); showToast("Servicio quitado"); }
+          catch (e) { showToast(e.message); }
+          return;
+        }
         const ed = ev.target.closest('[data-action="editar"]');
         if (ed) {
           const e = expedientes.find(x => x.id === ed.closest(".record-item").dataset.id);
@@ -2214,6 +2487,13 @@
       }
       function iniciarSegunRol(d) {
         btn.hidden = true;
+        if (d.demo && !document.getElementById("demoBanda")) {
+          const banda = document.createElement("div");
+          banda.id = "demoBanda"; banda.className = "demo-banda"; banda.setAttribute("role", "status");
+          banda.innerHTML = "<span>Modo de prueba · " + (d.rol === "admin" ? "panel del taller" : "cuenta de cliente") + " con datos ficticios</span>";
+          const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "Salir de la prueba"; b2.addEventListener("click", () => salir());
+          banda.appendChild(b2); document.body.appendChild(banda);
+        }
         setTimeout(() => mostrarSesionEnPortada(d), 0);
         if (d.rol === "cliente") entrarCliente(d); else entrarAlPanel(d.usuario);
       }
@@ -2252,6 +2532,16 @@
           } finally { boton.disabled = false; boton.textContent = "Entrar"; }
         });
         $id("heroSalir").addEventListener("click", () => salir());
+        document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", async () => {
+          b.disabled = true;
+          try {
+            const d = await llamarApi("POST", "/api/demo", { rol: b.dataset.demo });
+            iniciarSegunRol(d);
+            showToast(d.rol === "admin" ? "Prueba del panel del taller con datos ficticios" : "Prueba de la cuenta de cliente con datos ficticios");
+            setTimeout(() => $id(d.rol === "cliente" ? "micuenta" : "panel").scrollIntoView({ behavior: "smooth" }), 300);
+          } catch (e) { showToast(e.message); }
+          finally { b.disabled = false; }
+        }));
       }
       // Cuando alguien inicia sesión, la tarjeta de la portada muestra su sesión
       function mostrarSesionEnPortada(d) {
@@ -2259,7 +2549,7 @@
         $id("heroLogin").hidden = true;
         $id("heroSesion").hidden = false;
         $id("heroSaludo").textContent = "Hola, " + (d.nombre && d.rol === "cliente" ? d.nombre : d.usuario);
-        $id("heroRol").textContent = d.rol === "cliente" ? "Sesión de cliente" : "Sesión de administrador del taller";
+        $id("heroRol").textContent = (d.demo ? "Prueba con datos ficticios · " : "") + (d.rol === "cliente" ? "Sesión de cliente" : "Sesión de administrador del taller");
         const ir = $id("heroIr"), nav = $id("navLogin");
         ir.href = d.rol === "cliente" ? "#micuenta" : "#panel";
         ir.textContent = d.rol === "cliente" ? "Ir a mi cuenta" : "Ir al panel del taller";
@@ -2329,6 +2619,9 @@
               <span class="badge">${esc(e.estado)}</span>
             </div>
             ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
+            ${e.proximo && (e.proximo.km || e.proximo.fecha) ? `<div class="respuesta-taller" style="background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.4);"><b>Próximo cambio</b>${esc([e.proximo.km ? Number(e.proximo.km).toLocaleString("es-MX") + " km" : "", e.proximo.fecha ? fmtFecha(e.proximo.fecha) : ""].filter(Boolean).join(" o "))}</div>` : ""}
+            ${(e.servicios || []).length ? `<details class="serv-resumen"><summary>Historial: ${plural(e.servicios.length, "servicio", "servicios")}</summary>${e.servicios.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + Number(x.km).toLocaleString("es-MX") + " km" : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}</div>`).join("")}</details>` : ""}
+            ${e.qr ? `<a class="btn btn-outline btn-sm" href="/v/${esc(e.qr)}" target="_blank" rel="noopener noreferrer" style="justify-self: start;">Ver ficha del vehículo</a>` : ""}
           </article>`).join("") : '<div class="empty-state">' + (d.verificado ? "Aún no tienes vehículos registrados en el taller." : "Tu cuenta está pendiente de verificar. Cuando el taller confirme tu cita, aquí verás el estado de tu vehículo.") + '</div>';
         document.getElementById("misCitas").innerHTML = cts.length ? cts.map(c => `
           <article class="record-item">

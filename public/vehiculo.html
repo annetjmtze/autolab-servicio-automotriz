@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historial de tu vehículo | AutoLab</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" />
+  <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+  <style>
+    :root { --bg: #0a0a0a; --surface: #1a1a1d; --surface-2: #242428; --border: #2e2e33; --text: #f5f5f5; --muted: #a3a3a3; --red: #dc2626; --amber: #fbbf24; --green: #22c55e; }
+    * { box-sizing: border-box; margin: 0; min-width: 0; }
+    body { background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(220, 38, 38, 0.18), transparent 70%), var(--bg); color: var(--text);
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; min-height: 100vh; padding: 20px 16px 40px; }
+    main { max-width: 520px; margin: 0 auto; display: grid; gap: 16px; perspective: 900px; }
+    .marca { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 6px 0 4px; }
+    .marca b { font-family: Oswald, "Arial Narrow", sans-serif; font-size: 1.5rem; letter-spacing: 2px; }
+    .marca b i { color: var(--red); font-style: normal; }
+    .marca small { display: block; color: var(--muted); font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; text-align: center; }
+    .tarjeta { background: linear-gradient(160deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45); transform-style: preserve-3d; animation: entra 0.7s cubic-bezier(.2,.8,.2,1) both; }
+    .tarjeta:nth-child(3) { animation-delay: 0.08s; } .tarjeta:nth-child(4) { animation-delay: 0.16s; } .tarjeta:nth-child(5) { animation-delay: 0.24s; }
+    @keyframes entra { from { opacity: 0; transform: rotateX(-24deg) translateY(30px) translateZ(-60px); } }
+    .auto { display: flex; gap: 16px; align-items: center; }
+    .auto svg { width: 96px; flex: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); }
+    h1 { font-family: Oswald, "Arial Narrow", sans-serif; font-size: clamp(1.7rem, 7vw, 2.2rem); line-height: 1.05; text-transform: uppercase; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; background: rgba(251,191,36,0.15); color: var(--amber); }
+    .chip.listo { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .dato { background: #121214; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .dato span { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+    .dato b { font-size: 1.15rem; }
+    .proximo { border-color: rgba(251,191,36,0.55); background: linear-gradient(160deg, rgba(251,191,36,0.14), var(--surface)); text-align: center; }
+    .proximo h2 { font-family: Oswald, "Arial Narrow", sans-serif; text-transform: uppercase; color: var(--amber); font-size: 1rem; letter-spacing: 3px; }
+    .proximo .grande { font-family: Oswald, "Arial Narrow", sans-serif; font-size: clamp(2.4rem, 12vw, 3.4rem); line-height: 1.1; }
+    .proximo .aviso { margin-top: 6px; font-size: 0.9rem; }
+    .aviso.vencido { color: #f87171; font-weight: 700; }
+    h3 { font-family: Oswald, "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: 1px; font-size: 1.1rem; margin-bottom: 12px; }
+    .serv { position: relative; padding: 0 0 16px 22px; border-left: 2px solid var(--border); margin-left: 6px; }
+    .serv:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .serv::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.25); }
+    .serv b { display: block; }
+    .serv p { color: var(--muted); font-size: 0.9rem; }
+    .serv .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .serv .pills span { background: #121214; border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; font-size: 0.8rem; }
+    .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; font-weight: 700; text-decoration: none; color: #fff; background: var(--red); }
+    .btn.out { background: transparent; border: 1px solid var(--border); }
+    .pie { text-align: center; color: var(--muted); font-size: 0.8rem; }
+    .cargando, .error { text-align: center; padding: 40px 10px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div class="marca"><div><b>AUTO<i>LAB</i></b><small>Servicio automotriz</small></div></div>
+    <div class="cargando" id="estado">Cargando el historial de tu vehículo…</div>
+  </main>
+  <script>
+  {
+    const app = document.getElementById("app");
+    const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const km = v => v ? Number(v).toLocaleString("es-MX") + " km" : "—";
+    const fecha = f => { if (!f) return "—"; const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }); };
+    const hoyISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const token = location.pathname.split("/").filter(Boolean)[1] || "";
+    const AUTO = '<svg viewBox="0 0 80 34" aria-hidden="true"><path d="M6 24c0-5 4-7 9-8l10-7c3-2 6-3 10-3h14c5 0 8 2 11 5l6 5c6 1 9 3 9 8v4H6z" fill="#dc2626"/><path d="M28 10h10v7H22zM41 10h9l6 7H41z" fill="#1f2937"/><circle cx="20" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/><circle cx="60" cy="28" r="5" fill="#111" stroke="#9ca3af" stroke-width="2"/></svg>';
+    fetch("/api/publico/vehiculo/" + encodeURIComponent(token))
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok) throw new Error(d.error || "No encontramos este vehículo.");
+        const v = d.vehiculo, p = d.proximo, ult = d.servicios[0];
+        const listo = /listo|entregado/i.test(v.estado);
+        const tel = String(d.taller.telefono).replace(/\D/g, "");
+        let avisoProx = "";
+        if (p && p.fecha) avisoProx = p.fecha < hoyISO() ? '<p class="aviso vencido">Ya le toca su servicio. ¡Agenda tu cita!</p>' : '<p class="aviso">o antes del ' + esc(fecha(p.fecha)) + ", lo que ocurra primero</p>";
+        app.innerHTML = `
+          <div class="marca"><div><b>AUTO<i>LAB</i></b><small>${esc(d.taller.nombre)}</small></div></div>
+          <section class="tarjeta">
+            <div class="auto">${AUTO}<div><h1>${esc(v.modelo)} ${esc(v.anio)}</h1><div class="meta">Placas ${esc(v.placas)}</div>${v.estado ? `<span class="chip${listo ? " listo" : ""}">${esc(v.estado)}</span>` : ""}</div></div>
+            <div class="datos">
+              <div class="dato"><span>Kilometraje</span><b>${esc(km(v.km))}</b></div>
+              <div class="dato"><span>Último servicio</span><b>${esc(ult ? fecha(ult.fecha) : "—")}</b></div>
+            </div>
+          </section>
+          ${p && (p.km || p.fecha) ? `<section class="tarjeta proximo"><h2>Próximo cambio</h2><div class="grande">${esc(p.km ? km(p.km) : fecha(p.fecha))}</div>${p.km ? avisoProx : ""}</section>` : ""}
+          <section class="tarjeta">
+            <h3>Trabajos realizados</h3>
+            ${d.servicios.length ? d.servicios.map(s => `
+              <div class="serv"><b>${esc(fecha(s.fecha))} · ${esc(km(s.km))}</b>
+                ${s.trabajos ? `<p>${esc(s.trabajos)}</p>` : ""}
+                <div class="pills">${s.aceite ? `<span>Aceite ${esc(s.aceite)}</span>` : ""}${s.filtros ? `<span>Filtros: ${esc(s.filtros)}</span>` : ""}</div>
+              </div>`).join("") : '<p class="meta">Todavía no hay servicios registrados.</p>'}
+          </section>
+          <section class="acciones">
+            <a class="btn" href="https://wa.me/52${esc(tel)}?text=${encodeURIComponent("Hola, quiero agendar el próximo servicio de mi " + v.modelo + " " + v.anio + ".")}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="btn out" href="tel:${esc(tel)}">Llamar ${esc(d.taller.telefono)}</a>
+          </section>
+          <a class="btn out" href="/#citas">Agendar mi próxima cita</a>
+          <p class="pie">Información registrada por ${esc(d.taller.nombre)}.</p>`;
+      })
+      .catch(e => { document.getElementById("estado").outerHTML = '<div class="error">' + esc(e.message) + '<br><br><a class="btn out" href="/">Ir al sitio de AutoLab</a></div>'; });
+  }
+  </script>
+</body>
+</html>

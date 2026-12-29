@@ -21,6 +21,16 @@ Por seguridad, una cuenta creada por el propio cliente queda **pendiente de veri
 
 El administrador crea, restablece la contraseña o elimina cuentas de cliente en "Cuentas de clientes" dentro del panel (contraseña de cliente: mínimo 8 caracteres; de administrador: mínimo 10).
 
+## Historial de servicios y etiqueta QR del parasol
+
+En cada expediente el administrador pulsa **Registrar servicio** (fecha, kilometraje, aceite, filtros, trabajos y próximo cambio; el próximo se sugiere a +10,000 km y 6 meses) y **Etiqueta QR**, que genera e imprime dos etiquetas (parasol y chica). Al escanearla se abre `/v/<código>`: la ficha pública del vehículo con kilometraje, trabajos y próximo cambio, con el nombre y teléfono del taller. No muestra el nombre ni el teléfono del cliente, y las placas salen ocultas excepto los últimos 3 caracteres. El código es aleatorio y no se puede adivinar. El cliente con cuenta también ve su historial y el próximo cambio en "Mi cuenta".
+
+El QR se genera con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT, en `public/vendor/`).
+
+## Modo de prueba
+
+En el panel de inicio de sesión de la portada están **Probar como taller** y **Probar como cliente**. Cada visitante recibe su propia copia de datos ficticios en memoria; nada toca los datos reales y la prueba se borra a las 2 horas o al salir. Límite de 15 pruebas por hora por conexión.
+
 ## Confirmar o rechazar citas
 
 Cada solicitud nueva aparece en la agenda como **Por confirmar** (filtro predeterminado) y cuenta en el resumen como "Solicitudes por confirmar". El administrador pulsa:
