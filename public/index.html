@@ -791,7 +791,7 @@
       margin-top: 8px;
     }
   </style>
-  <link rel="stylesheet" href="/cine.css?v=d2" />
+  <link rel="stylesheet" href="/cine.css?v=d4" />
 </head>
 <body>
 
@@ -846,6 +846,48 @@
   </section>
 
   <!-- Servicios -->
+  <!-- El ensamble: escena 3D guiada por el scroll (ensamble.js) -->
+  <section id="ensamble" class="ensamble" aria-label="Así armamos tu rueda, pieza por pieza">
+    <div class="ens-escena">
+      <canvas id="ensambleCanvas" class="ens-lienzo" aria-hidden="true"></canvas>
+      <div class="ens-vineta" aria-hidden="true"></div>
+      <div class="ens-hud" aria-hidden="true">
+        <div class="ens-hud-fila"><span>RPM</span><b id="hudRpm">0000</b></div>
+        <div class="ens-hud-fila"><span>TORQUE N·m</span><b id="hudTorque">0</b></div>
+        <div class="ens-hud-fila"><span>PIEZAS</span><b id="hudPiezas">0/7</b></div>
+        <div class="ens-hud-pista"><i id="hudBarra"></i></div>
+      </div>
+      <div class="ens-caps">
+        <article class="ens-cap" data-n="01">
+          <p class="ens-eyebrow">01 · Diagnóstico</p>
+          <h2>Lo que no se ve<br><em>también se revisa</em></h2>
+          <p>Cada falla empieza en la oscuridad. Nosotros la encontramos.</p>
+        </article>
+        <article class="ens-cap" data-n="02">
+          <p class="ens-eyebrow">02 · Pieza por pieza</p>
+          <h2>Rin y llanta<br><em>en su lugar</em></h2>
+          <p>Montaje, balanceo y presión exacta para que no vibre.</p>
+        </article>
+        <article class="ens-cap" data-n="03">
+          <p class="ens-eyebrow">03 · Frenos</p>
+          <h2>Frenar<br><em>sin dudar</em></h2>
+          <p>Discos, balatas y calipers revisados antes de que suenen.</p>
+        </article>
+        <article class="ens-cap" data-n="04">
+          <p class="ens-eyebrow">04 · Precisión</p>
+          <h2>Cada birlo<br><em>a su torque</em></h2>
+          <p>Herramienta calibrada y registro de cada servicio en tu historial.</p>
+        </article>
+        <article class="ens-cap" data-n="05">
+          <p class="ens-eyebrow">05 · Listo</p>
+          <h2>Listo<br><em>para rodar</em></h2>
+          <p><a href="#citas" class="btn btn-primary btn-magnetico"><span>Programar una cita</span></a></p>
+        </article>
+      </div>
+      <p class="ens-pista" aria-hidden="true">Sigue bajando</p>
+    </div>
+  </section>
+
   <section id="servicios" class="container">
     <div class="section-header">
       <div class="eyebrow">Especialidades</div>
@@ -1781,8 +1823,8 @@
   <div id="zonaImpresion"></div>
   <script src="/vendor/qrcode.js"></script>
 
-  <link rel="stylesheet" href="/bot.css?v=d2" />
-  <script src="/bot.js?v=d2" defer></script>
+  <link rel="stylesheet" href="/bot.css?v=d4" />
+  <script src="/bot.js?v=d4" defer></script>
 
   <script>
     /* ======================================================
@@ -2996,8 +3038,8 @@
     initOwner();
   </script>
   <script src="/vendor/jsQR.js" defer></script>
-  <script src="/extras.js?v=d2"></script>
-  <script src="/cine.js?v=d2"></script>
+  <script src="/extras.js?v=d4"></script>
+  <script src="/cine.js?v=d4"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   </script>

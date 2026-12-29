@@ -106,3 +106,20 @@
     });
   }
 })();
+
+/* ---------- 5. Escena 3D "El ensamble": se carga solo al acercarse ---------- */
+(function () {
+  const sec = document.getElementById("ensamble");
+  if (!sec) return;
+  const pruebaGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } };
+  if (!pruebaGL()) { sec.classList.add("ens-error"); return; }
+  let cargado = false;
+  const cargar = () => {
+    if (cargado) return; cargado = true;
+    import("/ensamble.js?v=d4").catch(err => { console.warn("Ensamble 3D no disponible:", err); sec.classList.add("ens-error"); });
+  };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cargar(); io.disconnect(); } }, { rootMargin: "120% 0px" });
+    io.observe(sec);
+  } else cargar();
+})();
