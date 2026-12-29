@@ -830,7 +830,7 @@ function estatico(req, res, ruta) {
   fs.stat(archivo, (err, st) => {
     const servir = (f, status) => {
       const ext = path.extname(f).toLowerCase();
-      const sinCache = ext === ".html" || path.basename(f) === "sw.js" || ext === ".webmanifest";
+      const sinCache = ext === ".html" || ext === ".css" || ext === ".js" || ext === ".webmanifest";   // estilos y código siempre se revalidan
       res.writeHead(status, { ...SEGURIDAD, "Content-Type": TIPOS[ext] || "application/octet-stream", "Cache-Control": sinCache ? "no-cache" : "public, max-age=3600", ...(path.basename(f) === "sw.js" ? { "Service-Worker-Allowed": "/" } : {}) });
       if (req.method === "HEAD") return res.end();
       fs.createReadStream(f).pipe(res);
