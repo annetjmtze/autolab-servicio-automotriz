@@ -27,6 +27,33 @@ En cada expediente el administrador pulsa **Registrar servicio** (fecha, kilomet
 
 El QR se genera con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT, en `public/vendor/`).
 
+## Cotización, fotos, recibo y negocio
+
+- **Cotización digital:** botón *Cotización* en cada expediente. El taller agrega conceptos (mano de obra o refacción) y precios, y la envía por WhatsApp con un enlace `/c/<código>`. El cliente aprueba o rechaza cada concepto desde ese enlace o desde *Mi cuenta*. El vehículo queda en "Cotización pendiente" hasta que responda.
+- **Fotos de evidencia:** hasta 3 por servicio (se reducen en el navegador antes de subirse). Se ven en el panel, en *Mi cuenta* y en la ficha del QR. Se guardan en `DATA_DIR/fotos`.
+- **Recibo / nota de servicio:** botón *Recibo* con el desglose de mano de obra y refacciones aprobadas, el total, la garantía y el QR del vehículo. Se imprime o se guarda como PDF desde el navegador. Al marcar *Entregado* se registran la fecha y el total.
+- **Resumen de negocio:** ingresos del mes, ticket promedio, entregados, ingresos por semana, servicios más solicitados, cupo de la agenda y clientes por vencer su servicio, con botón para avisarles por WhatsApp.
+- **Escáner QR interno:** botón *Escanear QR* junto al buscador. Lee la etiqueta del parasol con la cámara (o con una foto) y abre el registro de servicio de ese vehículo. El buscador también acepta placas y VIN.
+
+## Agenda
+
+| Variable | Valor predeterminado |
+|---|---|
+| `CUPO_SEMANAL` | `5` autos por semana (lunes a domingo) |
+| `HORA_ABRE` / `HORA_CIERRA` | `14:00` / `22:00` (la última cita es a las 21:00) |
+| `DIAS_ABIERTO` | `0,1,2,3,4,5,6` (0 = domingo) |
+| `HORAS_CAMBIO_CITA` | `6` horas antes: límite para que el cliente cancele o reagende desde *Mi cuenta* |
+
+El formulario muestra los lugares libres de la semana y no deja enviar fuera de horario ni en semanas llenas. Las citas confirmadas tienen botones para agregarlas a Google Calendar o descargar un `.ics` (Apple/Outlook).
+
+## Respaldo semanal en Supabase
+
+Con `SUPABASE_URL` (por ejemplo `https://xxxx.supabase.co`) y `SUPABASE_SERVICE_KEY` definidos en Railway, el servidor sube una copia completa de los datos cada 7 días al bucket privado `SUPABASE_BUCKET` (por defecto `autolab-respaldos`). En el panel, *Respaldo en la nube* muestra el último respaldo y tiene el botón *Respaldar ahora*. Las fotos no se incluyen en este respaldo.
+
+## Compartir y app instalable
+
+Etiquetas Open Graph y Twitter (imagen `og.jpg`), datos estructurados `AutoRepair` para Google y `manifest.webmanifest` + `sw.js` para instalar AutoLab en la pantalla de inicio. El service worker nunca guarda la API ni las fotos en caché.
+
 ## Modo de prueba
 
 En el panel de inicio de sesión de la portada están **Probar como taller** y **Probar como cliente**. Cada visitante recibe su propia copia de datos ficticios en memoria; nada toca los datos reales y la prueba se borra a las 2 horas o al salir. Límite de 15 pruebas por hora por conexión.

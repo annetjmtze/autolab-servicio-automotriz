@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotización de tu vehículo | AutoLab</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" />
+  <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+  <style>
+    :root { --bg: #130912; --surface: #3A192D; --border: rgba(126, 34, 66, 0.55); --text: #F5EEF0; --muted: #B8A5B0; --crimson: #9B1C24; --glow: #E04843; --ok: #16a34a; }
+    * { box-sizing: border-box; margin: 0; min-width: 0; }
+    body { background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(126, 34, 66, 0.45), transparent 70%), var(--bg); color: var(--text);
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; min-height: 100vh; padding: 20px 16px 120px; }
+    main { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
+    .marca { text-align: center; }
+    .marca b { font: 700 1.6rem/1 Oswald, "Arial Narrow", sans-serif; letter-spacing: 2px; }
+    .marca b i { color: var(--glow); font-style: normal; }
+    .marca small { display: block; color: var(--muted); font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; }
+    .tarjeta { background: rgba(58, 25, 45, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    h1 { font: 700 clamp(1.6rem, 7vw, 2.1rem)/1.05 Oswald, "Arial Narrow", sans-serif; text-transform: uppercase; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; border-top: 1px solid var(--border); }
+    .item:first-of-type { border-top: 0; }
+    .item small { display: block; color: var(--muted); font-size: 0.8rem; }
+    .item .precio { font-weight: 700; }
+    .elegir { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .elegir button { min-height: 46px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: background 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .elegir button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+    .elegir button.on.ok { background: var(--ok); border-color: var(--ok); }
+    .elegir button.on.no { background: #5c1220; border-color: var(--crimson); }
+    .dec { font-weight: 700; } .dec.aprobado { color: #4ade80; } .dec.rechazado { color: #f87171; }
+    label { display: block; color: var(--muted); font-size: 0.85rem; margin: 14px 0 6px; }
+    textarea { width: 100%; min-height: 80px; border-radius: 12px; border: 1px solid var(--border); background: rgba(19, 9, 18, 0.6); color: var(--text); padding: 10px 12px; font: inherit; }
+    .barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(19, 9, 18, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--border); }
+    .barra div { max-width: 560px; margin: 0 auto; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .barra span { color: var(--muted); font-size: 0.85rem; } .barra b { display: block; color: var(--text); font-size: 1.2rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 700; border: 0; background: var(--crimson); color: #fff; cursor: pointer; text-decoration: none; font-size: 1rem; }
+    .btn:hover { background: var(--glow); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .aviso { text-align: center; padding: 30px 10px; color: var(--muted); }
+    .ok-final { text-align: center; } .ok-final h2 { font: 700 1.5rem/1.1 Oswald, sans-serif; text-transform: uppercase; margin-bottom: 6px; }
+    .error { color: #f87171; font-size: 0.9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div class="marca"><b>AUTO<i>LAB</i></b><small>Servicio automotriz</small></div>
+    <div class="aviso" id="estado">Cargando tu cotización…</div>
+  </main>
+  <script>
+  {
+    const app = document.getElementById("app");
+    const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const dinero = n => (Number(n) || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+    const token = location.pathname.split("/").filter(Boolean)[1] || "";
+    const elegidas = {};
+    let datos = null;
+    function pintar() {
+      const d = datos, abierta = d.estado === "enviada";
+      const aprobado = d.items.filter(x => (elegidas[x.id] || x.decision) === "aprobado").reduce((a, x) => a + x.precio, 0);
+      app.innerHTML = `
+        <div class="marca"><b>AUTO<i>LAB</i></b><small>${esc(d.taller.nombre)}</small></div>
+        <section class="tarjeta">
+          <h1>Cotización</h1>
+          <p class="meta">${esc(d.vehiculo.modelo)} ${esc(d.vehiculo.anio)} · Placas ${esc(d.vehiculo.placas)}</p>
+          <p class="meta">${abierta ? "Elige qué trabajos quieres que hagamos. No empezamos ni compramos refacciones hasta que respondas." : "Ya enviaste tu respuesta. ¡Gracias!"}</p>
+        </section>
+        <section class="tarjeta">
+          ${d.items.map(x => { const dec = elegidas[x.id] || x.decision; return `
+            <div class="item" data-id="${esc(x.id)}">
+              <div>${esc(x.concepto)}<small>${esc(x.tipo)}</small></div><div class="precio">${esc(dinero(x.precio))}</div>
+              ${abierta ? `<div class="elegir"><button type="button" data-dec="aprobado" class="${dec === "aprobado" ? "on ok" : ""}" aria-pressed="${dec === "aprobado"}">Aprobar</button><button type="button" data-dec="rechazado" class="${dec === "rechazado" ? "on no" : ""}" aria-pressed="${dec === "rechazado"}">Rechazar</button></div>`
+                : `<div class="dec ${esc(dec)}" style="grid-column: 1 / -1">${dec === "aprobado" ? "✓ Aprobado" : dec === "rechazado" ? "✕ Rechazado" : "Pendiente"}</div>`}
+            </div>`; }).join("")}
+          ${abierta ? '<label for="nota">¿Algún comentario para el taller? (opcional)</label><textarea id="nota" maxlength="300"></textarea><p class="error" id="error" role="alert" hidden></p>' : d.nota ? `<p class="meta">Tu comentario: “${esc(d.nota)}”</p>` : ""}
+        </section>
+        <p class="meta" style="text-align:center">¿Dudas? Llámanos al ${esc(d.taller.telefono)}.</p>
+        <div class="barra"><div><span>Total aprobado<b>${esc(dinero(aprobado))}</b></span>${abierta ? '<button type="button" class="btn" id="enviar">Enviar respuesta</button>' : `<span>de ${esc(dinero(d.total))}</span>`}</div></div>`;
+    }
+    app.addEventListener("click", async ev => {
+      const b = ev.target.closest(".elegir button");
+      if (b) { const nota = document.getElementById("nota"); const txt = nota ? nota.value : ""; elegidas[b.closest(".item").dataset.id] = b.dataset.dec; pintar(); if (txt) document.getElementById("nota").value = txt; return; }
+      if (ev.target.id === "enviar") {
+        const faltan = datos.items.filter(x => !elegidas[x.id] && x.decision === "pendiente");
+        const err = document.getElementById("error");
+        if (faltan.length) { err.textContent = "Elige Aprobar o Rechazar en cada concepto (faltan " + faltan.length + ")."; err.hidden = false; return; }
+        ev.target.disabled = true; ev.target.textContent = "Enviando…";
+        try {
+          const r = await fetch("/api/publico/cotizacion/" + encodeURIComponent(token), { method: "POST", headers: { "Content-Type": "application/json", "X-AutoLab": "1" }, body: JSON.stringify({ decisiones: elegidas, nota: document.getElementById("nota").value }) });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "No se pudo enviar");
+          datos = d; pintar();
+          app.insertAdjacentHTML("afterbegin", '<section class="tarjeta ok-final"><h2>¡Respuesta enviada!</h2><p class="meta">El taller ya ve lo que aprobaste y te contactará.</p></section>');
+          scrollTo({ top: 0, behavior: "smooth" });
+        } catch (e) { err.textContent = e.message; err.hidden = false; ev.target.disabled = false; ev.target.textContent = "Enviar respuesta"; }
+      }
+    });
+    fetch("/api/publico/cotizacion/" + encodeURIComponent(token))
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => { if (!ok) throw new Error(d.error); datos = d; pintar(); })
+      .catch(e => { document.getElementById("estado").innerHTML = esc(e.message || "No encontramos esta cotización.") + '<br><br><a class="btn" href="/">Ir al sitio de AutoLab</a>'; });
+  }
+  </script>
+</body>
+</html>

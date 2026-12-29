@@ -3,7 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoLab | Servicio Automotriz</title>
+  <title>AutoLab | Taller mecánico en Uruapan · Citas en línea</title>
+  <meta name="description" content="AutoLab Servicio Automotriz en Uruapan, Michoacán: mantenimiento preventivo, diagnóstico por escáner, frenos y suspensión. Agenda tu cita en línea y sigue el estado de tu vehículo desde tu celular." />
+  <link rel="canonical" href="__ORIGEN__/" />
+  <meta name="theme-color" content="#130912" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="AutoLab" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="AutoLab Servicio Automotriz" />
+  <meta property="og:title" content="AutoLab · Precisión y control para tu vehículo" />
+  <meta property="og:description" content="Taller mecánico en Uruapan. Agenda tu cita en línea, aprueba tu cotización y consulta el historial de tu auto con un QR." />
+  <meta property="og:url" content="__ORIGEN__/" />
+  <meta property="og:image" content="__ORIGEN__/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AutoLab Servicio Automotriz, Uruapan" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AutoLab · Precisión y control para tu vehículo" />
+  <meta name="twitter:description" content="Taller mecánico en Uruapan con citas en línea y seguimiento de tu vehículo." />
+  <meta name="twitter:image" content="__ORIGEN__/og.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoRepair",
+    "name": "AutoLab Servicio Automotriz",
+    "url": "__ORIGEN__/",
+    "image": "__ORIGEN__/og.jpg",
+    "logo": "__ORIGEN__/icons/icon-512.png",
+    "telephone": "+52 452 252 7996",
+    "priceRange": "$$",
+    "address": { "@type": "PostalAddress", "addressLocality": "Uruapan", "addressRegion": "Michoacán", "addressCountry": "MX" },
+    "geo": { "@type": "GeoCoordinates", "latitude": 19.4045179, "longitude": -102.0194479 },
+    "hasMap": "https://maps.app.goo.gl/LSQ18dvemBLJVxm18",
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "14:00", "closes": "22:00" }],
+    "makesOffer": [
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mantenimiento preventivo y afinación" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Diagnóstico electrónico por escáner" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Frenos y suspensión" } }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" />
@@ -476,6 +520,56 @@
     .login-demo p { color: var(--muted); font-size: 0.82rem; margin: 0 0 8px; }
     .login-demo .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .login-demo .btn { margin: 0 !important; width: 100%; padding: 10px 8px; font-size: 0.85rem; }
+
+    /* Cotización, fotos, recibo, escáner y tarjetas de negocio */
+    .fotos-serv { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+    .mini-foto { position: relative; display: inline-block; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .mini-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-foto button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.75); color: #fff; cursor: pointer; line-height: 1; }
+    .agregar-foto { margin: 0; text-transform: none; letter-spacing: normal; font-size: 0.8rem; color: var(--text); }
+    .cot-filas { display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+    .cot-fila { display: grid; grid-template-columns: minmax(0, 1fr) 130px 100px 22px auto; gap: 8px; align-items: center; }
+    .cot-fila input, .cot-fila select { margin: 0; }
+    .cot-dec { font-weight: 700; font-size: 0.85rem; }
+    .cot-dec.aprobado { color: #4ade80; } .cot-dec.rechazado { color: #f87171; }
+    .cot-total { margin-top: 12px; text-align: right; font-size: 1rem; }
+    .cot-cliente { display: grid; gap: 8px; padding: 12px; border-radius: 10px; border: 1px solid rgba(251,191,36,0.4); background: rgba(251,191,36,0.06); }
+    .cot-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+    .cot-item small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .cot-elegir { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .cot-elegir button { flex: 1; min-height: 40px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
+    .cot-elegir button.on.ok { background: #16a34a; border-color: #16a34a; }
+    .cot-elegir button.on.no { background: #7f1d1d; border-color: #991b1b; }
+    .cot-cliente .cot-total { text-align: left; margin-top: 0; }
+    .extras-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 48px; }
+    .extras-resumen .barra em { min-width: 64px; }
+    .escaner { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+    .escaner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .escaner-marco { position: absolute; inset: 18%; border: 3px solid #fbbf24; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,0.35); }
+    #btnEscanear { flex: none; }
+    .rc-vista { margin-top: 12px; max-height: 52vh; overflow: auto; border-radius: 10px; background: #fff; }
+    .recibo { color: #111; background: #fff; padding: 22px; font-size: 13px; line-height: 1.45; }
+    .recibo .rc-cab { display: flex; justify-content: space-between; gap: 16px; border-bottom: 3px solid #dc2626; padding-bottom: 10px; }
+    .recibo h4 { font: 700 26px/1 "Oswald", "Arial Narrow", sans-serif; letter-spacing: 1px; color: #111; }
+    .recibo h4 i { color: #dc2626; font-style: normal; }
+    .recibo .rc-cab p { color: #555; margin: 4px 0 0; }
+    .recibo .rc-folio { text-align: right; display: grid; color: #333; }
+    .recibo .rc-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 12px 0; }
+    .recibo .rc-tabla { width: 100%; border-collapse: collapse; }
+    .recibo .rc-tabla th { text-align: left; background: #f3f4f6; padding: 6px 8px; font-size: 12px; }
+    .recibo .rc-tabla td { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; }
+    .recibo .rc-tabla td:last-child, .recibo .rc-tabla th:last-child { text-align: right; white-space: nowrap; }
+    .recibo .rc-totales { display: grid; justify-items: end; gap: 2px; margin-top: 10px; }
+    .recibo .rc-totales b { font-size: 18px; }
+    .recibo .rc-pie { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; margin-top: 14px; border-top: 1px solid #e5e7eb; padding-top: 10px; color: #444; }
+    .recibo .rc-qr { display: grid; justify-items: center; font-size: 10px; gap: 4px; flex: none; }
+    .recibo .rc-qr svg { width: 90px; height: 90px; }
+    @media print { #zonaImpresion .recibo { padding: 0; } }
+    @media (max-width: 600px) {
+      .cot-fila { grid-template-columns: minmax(0, 1fr) 100px; }
+      .cot-fila .cot-precio { grid-column: 1; }
+      .recibo .rc-datos { grid-template-columns: 1fr; }
+    }
 
     /* Resumen del administrador */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -1400,11 +1494,16 @@
               <input type="number" id="expKm" placeholder="Ej. 65000" min="0" />
             </div>
           </div>
+          <div>
+            <label for="expVin">VIN / número de serie (opcional)</label>
+            <input type="text" id="expVin" maxlength="17" placeholder="17 caracteres" autocapitalize="characters" spellcheck="false" />
+          </div>
 
           <div>
             <label for="expEstado">Estado del servicio</label>
             <select id="expEstado">
               <option value="En revisión">En revisión</option>
+              <option value="Cotización pendiente">Cotización pendiente</option>
               <option value="En reparación">En reparación</option>
               <option value="Esperando refacción">Esperando refacción</option>
               <option value="Listo para entrega">Listo para entrega</option>
@@ -1683,7 +1782,7 @@
       ciudad: "Uruapan, Michoacán",
       lat: 19.4045179,
       lng: -102.0194479,
-      horario: ["", "", "", "", "", "", ""],
+      horario: ["2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm", "2:00 pm – 10:00 pm"],
       fotos: [
         { src: "", texto: "Área de servicio" },
         { src: "", texto: "Diagnóstico por escáner" },
@@ -1694,7 +1793,7 @@
     window.AUTOLAB_TALLER = TALLER;
 
     const PHONE_WA = "524522527996";
-    const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
+    const ESTADOS = ["En revisión", "Cotización pendiente", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
     document.getElementById("year").textContent = new Date().getFullYear();
 
     /* ---------- Enlaces externos en pestaña nueva ---------- */
@@ -1848,6 +1947,7 @@
     }
     btnCorreo.addEventListener("click", ev => {
       if (!citaForm.reportValidity()) { ev.preventDefault(); return; }
+      if (window.autolabRevisarAgenda && !window.autolabRevisarAgenda()) { ev.preventDefault(); return; }
       if (window.autolabEnvioCita && !window.autolabEnvioCita.validar()) { ev.preventDefault(); return; }
       actualizarEnlaceWA();
       mostrarAviso("Gmail");
@@ -1860,6 +1960,7 @@
         ev.preventDefault();
         return;
       }
+      if (window.autolabRevisarAgenda && !window.autolabRevisarAgenda()) { ev.preventDefault(); return; }
       if (window.autolabEnvioCita && !window.autolabEnvioCita.validar()) { ev.preventDefault(); return; }
       actualizarEnlaceWA();
       mostrarAviso("WhatsApp");
@@ -2060,7 +2161,7 @@
       const q = buscarExp.value.trim().toLowerCase();
       const orden = [...expedientes].sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
       const filtrados = orden.filter(e =>
-        !q || [e.cliente, e.vehiculo, e.placas, e.telefono].join(" ").toLowerCase().includes(q)
+        !q || [e.cliente, e.vehiculo, e.placas, String(e.placas || "").replace(/[^a-z0-9]/gi, ""), e.telefono, e.vin].join(" ").toLowerCase().includes(q.replace(/^(.*)$/, "$1")) || String(e.placas || "").replace(/[^a-z0-9]/gi, "").toLowerCase().includes(q.replace(/[^a-z0-9]/gi, ""))
       );
       contadorExp.textContent = plural(expedientes.length, "expediente", "expedientes");
       if (!filtrados.length) {
@@ -2079,9 +2180,12 @@
           </div>
           <div class="record-meta">${esc(e.cliente)} · ${esc(e.telefono)}</div>
           ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
+          ${e.vin ? `<div class="record-meta">VIN: ${esc(e.vin)}</div>` : ""}
+          ${window.extrasTarjeta ? window.extrasTarjeta(e) : ""}
           ${resumenServicios(e)}
           <div class="btn-group" style="justify-content: flex-start;">
             ${api ? '<button type="button" class="btn btn-primary btn-sm" data-action="servicio">Registrar servicio</button><button type="button" class="btn btn-outline btn-sm" data-action="qr">Etiqueta QR</button>' : ""}
+            ${window.extrasBotones ? window.extrasBotones(e) : ""}
             <select data-action="estado" aria-label="Cambiar estado" style="width:auto;">
               ${ESTADOS.map(s => `<option value="${esc(s)}"${s === e.estado ? " selected" : ""}>${esc(s)}</option>`).join("")}
             </select>
@@ -2093,6 +2197,8 @@
     }
 
     const fmtKm = v => v ? Number(v).toLocaleString("es-MX") + " km" : "";
+    const historialAbierto = new Set();
+    document.addEventListener("toggle", ev => { const d = ev.target; if (d.dataset && d.dataset.exp) d.open ? historialAbierto.add(d.dataset.exp) : historialAbierto.delete(d.dataset.exp); }, true);
     function resumenServicios(e) {
       const sv = Array.isArray(e.servicios) ? e.servicios : [];
       if (!sv.length) return api ? '<p class="record-meta">Sin servicios registrados todavía.</p>' : "";
@@ -2100,7 +2206,7 @@
       return `<div class="serv-resumen">
           <span><b>${plural(sv.length, "servicio", "servicios")}</b> · último ${esc(fmtFecha(u.fecha))}${u.km ? " a " + esc(fmtKm(u.km)) : ""}</span>
           ${u.proximoKm || u.proximaFecha ? `<span class="prox">Próximo: ${esc([fmtKm(u.proximoKm), u.proximaFecha ? fmtFecha(u.proximaFecha) : ""].filter(Boolean).join(" o "))}</span>` : ""}
-          <details><summary>Ver historial</summary>${sv.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + esc(fmtKm(x.km)) : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}${api ? ` <button type="button" class="link-btn" data-action="borrarServicio" data-sid="${esc(x.id)}">quitar</button>` : ""}</div>`).join("")}</details>
+          <details data-exp="${esc(e.id)}"${historialAbierto.has(e.id) ? " open" : ""}><summary>Ver historial y fotos</summary>${sv.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + esc(fmtKm(x.km)) : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}${api ? ` <button type="button" class="link-btn" data-action="borrarServicio" data-sid="${esc(x.id)}">quitar</button>` : ""}${window.extrasFotos ? window.extrasFotos(e, x) : ""}</div>`).join("")}</details>
         </div>`;
     }
 
@@ -2163,6 +2269,7 @@
     function renderResumen() {
       const caja = document.getElementById("resumen");
       if (!caja) return;
+      if (window.extrasResumen) setTimeout(window.extrasResumen, 0);
       const hoy = hoyISO();
       const en7 = new Date(); en7.setDate(en7.getDate() + 7);
       const lim7 = en7.getFullYear() + "-" + String(en7.getMonth() + 1).padStart(2, "0") + "-" + String(en7.getDate()).padStart(2, "0");
@@ -2268,7 +2375,7 @@
       });
 
       let editandoExp = null;
-      const camposExp = { expCliente: "cliente", expTelefono: "telefono", expVehiculo: "vehiculo", expAnio: "anio", expPlacas: "placas", expKm: "km", expEstado: "estado", expNotas: "notas" };
+      const camposExp = { expCliente: "cliente", expTelefono: "telefono", expVehiculo: "vehiculo", expAnio: "anio", expPlacas: "placas", expKm: "km", expVin: "vin", expEstado: "estado", expNotas: "notas" };
       function modoExp(id) {
         editandoExp = id;
         document.getElementById("expTitulo").textContent = id ? "Editar expediente" : "Nuevo expediente";
@@ -2283,7 +2390,7 @@
         const datos = {
           cliente: val("expCliente"), telefono: val("expTelefono"),
           vehiculo: val("expVehiculo"), anio: val("expAnio"),
-          placas: val("expPlacas").toUpperCase(), km: val("expKm"),
+          placas: val("expPlacas").toUpperCase(), km: val("expKm"), vin: val("expVin").toUpperCase(),
           estado: document.getElementById("expEstado").value,
           notas: val("expNotas")
         };
@@ -2620,7 +2727,8 @@
             </div>
             ${e.notas ? `<p class="record-meta" style="color: var(--text);">${esc(e.notas)}</p>` : ""}
             ${e.proximo && (e.proximo.km || e.proximo.fecha) ? `<div class="respuesta-taller" style="background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.4);"><b>Próximo cambio</b>${esc([e.proximo.km ? Number(e.proximo.km).toLocaleString("es-MX") + " km" : "", e.proximo.fecha ? fmtFecha(e.proximo.fecha) : ""].filter(Boolean).join(" o "))}</div>` : ""}
-            ${(e.servicios || []).length ? `<details class="serv-resumen"><summary>Historial: ${plural(e.servicios.length, "servicio", "servicios")}</summary>${e.servicios.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + Number(x.km).toLocaleString("es-MX") + " km" : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}</div>`).join("")}</details>` : ""}
+            ${window.extrasCuentaVehiculo ? window.extrasCuentaVehiculo(e) : ""}
+            ${(e.servicios || []).length ? `<details class="serv-resumen"><summary>Historial: ${plural(e.servicios.length, "servicio", "servicios")}</summary>${e.servicios.map(x => `<div class="serv-linea"><b>${esc(fmtFecha(x.fecha))}${x.km ? " · " + Number(x.km).toLocaleString("es-MX") + " km" : ""}</b>${x.trabajos ? " — " + esc(x.trabajos) : ""}${x.aceite ? " · Aceite " + esc(x.aceite) : ""}${x.filtros ? " · Filtros: " + esc(x.filtros) : ""}${window.extrasFotosCliente ? window.extrasFotosCliente(x) : ""}</div>`).join("")}</details>` : ""}
             ${e.qr ? `<a class="btn btn-outline btn-sm" href="/v/${esc(e.qr)}" target="_blank" rel="noopener noreferrer" style="justify-self: start;">Ver ficha del vehículo</a>` : ""}
           </article>`).join("") : '<div class="empty-state">' + (d.verificado ? "Aún no tienes vehículos registrados en el taller." : "Tu cuenta está pendiente de verificar. Cuando el taller confirme tu cita, aquí verás el estado de tu vehículo.") + '</div>';
         document.getElementById("misCitas").innerHTML = cts.length ? cts.map(c => `
@@ -2634,8 +2742,11 @@
             </div>
             ${c.respuesta ? `<div class="respuesta-taller${c.estado === "Rechazada" ? " no" : ""}"><b>Mensaje del taller</b>${esc(c.respuesta)}</div>`
               : (c.estado || "Agendada") === "Agendada" ? '<p class="record-meta">El taller revisará tu solicitud y te confirmará aquí y por WhatsApp.</p>' : ""}
+            ${window.extrasCuentaCita ? window.extrasCuentaCita(c) : ""}
           </article>`).join("") : '<div class="empty-state">No tienes citas registradas.</div>';
+        if (window.extrasGuardarCitas) window.extrasGuardarCitas(cts);
       }
+      window.recargarMiCuenta = cargarMiCuenta;
       function entrarCliente(d) {
         api = true;
         rol = "cliente";
@@ -2877,6 +2988,11 @@
       abrirPanel(false);
     }
     initOwner();
+  </script>
+  <script src="/vendor/jsQR.js" defer></script>
+  <script src="/extras.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   </script>
 
   <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

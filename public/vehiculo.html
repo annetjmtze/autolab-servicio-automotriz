@@ -46,6 +46,8 @@
     .serv p { color: var(--muted); font-size: 0.9rem; }
     .serv .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .serv .pills span { background: #121214; border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; font-size: 0.8rem; }
+    .fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); display: block; }
     .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; font-weight: 700; text-decoration: none; color: #fff; background: var(--red); }
     .btn.out { background: transparent; border: 1px solid var(--border); }
@@ -92,6 +94,7 @@
               <div class="serv"><b>${esc(fecha(s.fecha))} · ${esc(km(s.km))}</b>
                 ${s.trabajos ? `<p>${esc(s.trabajos)}</p>` : ""}
                 <div class="pills">${s.aceite ? `<span>Aceite ${esc(s.aceite)}</span>` : ""}${s.filtros ? `<span>Filtros: ${esc(s.filtros)}</span>` : ""}</div>
+                ${(s.fotos || []).length ? `<div class="fotos">${s.fotos.map(f => `<a href="/fotos/${esc(f)}.jpg" target="_blank" rel="noopener"><img src="/fotos/${esc(f)}.jpg" alt="Foto del trabajo realizado" loading="lazy" /></a>`).join("")}</div>` : ""}
               </div>`).join("") : '<p class="meta">Todavía no hay servicios registrados.</p>'}
           </section>
           <section class="acciones">

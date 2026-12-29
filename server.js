@@ -10,6 +10,7 @@
 //   DATA_DIR        Carpeta donde se guardan los datos (en Railway: el volumen, p. ej. /data).
 
 "use strict";
+process.env.TZ = process.env.TZ || "America/Mexico_City";   // fechas y horas de las citas en hora del taller
 const http = require("http");
 const fs = require("fs");
 const fsp = fs.promises;
@@ -26,7 +27,7 @@ const SESION_HORAS = 12;
 const COOKIE = "autolab_sesion";
 
 /* ---------------- Almacenamiento (archivo JSON con escritura atómica) ---------------- */
-let db = { usuarios: [], expedientes: [], citas: [] };
+let db = { usuarios: [], expedientes: [], citas: [], meta: {} };
 let cola = Promise.resolve();
 
 function cargar() {
@@ -36,7 +37,8 @@ function cargar() {
     db = {
       usuarios: (Array.isArray(d.usuarios) ? d.usuarios : []).map(u => ({ rol: "admin", ...u })),
       expedientes: Array.isArray(d.expedientes) ? d.expedientes : [],
-      citas: Array.isArray(d.citas) ? d.citas : []
+      citas: Array.isArray(d.citas) ? d.citas : [],
+      meta: d.meta && typeof d.meta === "object" ? d.meta : {}
     };
   } catch (e) {
     if (e.code !== "ENOENT") {
@@ -152,13 +154,16 @@ function contarRegistro(ip) {
 }
 
 /* ---------------- Validación de datos ---------------- */
-const ESTADOS = ["En revisión", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
+const ESTADOS = ["En revisión", "Cotización pendiente", "En reparación", "Esperando refacción", "Listo para entrega", "Entregado"];
 const ESTADOS_CITA = ["Agendada", "Confirmada", "Rechazada", "Atendida", "Cancelada", "No asistió"];
 const txt = max => v => (v == null ? "" : String(v).slice(0, max).trim());
 const CAMPOS = {
   expedientes: {
     cliente: txt(80), telefono: txt(20), vehiculo: txt(80), anio: txt(4), placas: v => txt(12)(v).toUpperCase(),
-    km: txt(7), estado: v => (ESTADOS.includes(v) ? v : "En revisión"), notas: txt(2000), creado: txt(30)
+    km: txt(7), estado: v => (ESTADOS.includes(v) ? v : "En revisión"), notas: txt(2000), creado: txt(30),
+    vin: v => txt(17)(v).toUpperCase().replace(/[^A-Z0-9]/g, ""), recordado: txt(30),
+    total: v => (v === "" || v == null ? "" : String(Math.max(0, Math.round(Number(String(v).replace(/[^\d.]/g, "")) * 100) / 100 || 0))),
+    garantia: txt(200)
   },
   citas: {
     nombre: txt(80), telefono: txt(20), auto: txt(80), servicio: txt(60), fecha: v => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""),
@@ -195,6 +200,109 @@ async function validarCliente(b, base = db) {
 const idValido = id => typeof id === "string" && /^[a-z0-9]{6,40}$/i.test(id);
 const nuevoId = () => Date.now().toString(36) + crypto.randomBytes(5).toString("hex");
 
+/* ---------------- Agenda: cupo semanal y horario (evita empalmes) ---------------- */
+const AGENDA = {
+  cupoSemanal: Math.max(1, Number(process.env.CUPO_SEMANAL) || 5),
+  abre: process.env.HORA_ABRE || "14:00",
+  cierra: process.env.HORA_CIERRA || "22:00",
+  dias: (process.env.DIAS_ABIERTO || "0,1,2,3,4,5,6").split(",").map(Number).filter(n => n >= 0 && n <= 6),  // 0 = domingo
+  horasCambio: Number(process.env.HORAS_CAMBIO_CITA) || 6
+};
+const ACTIVAS = ["Agendada", "Confirmada"];
+const isoLocal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function lunesDe(fecha) { const [y, m, d] = fecha.split("-").map(Number); const f = new Date(y, m - 1, d); f.setDate(f.getDate() - ((f.getDay() + 6) % 7)); return isoLocal(f); }
+const momentoCita = (fecha, hora) => new Date(fecha + "T" + (hora || "00:00") + ":00");
+function citasDeSemana(base, lunes, excluir) { return base.citas.filter(c => c.id !== excluir && ACTIVAS.includes(c.estado || "Agendada") && c.fecha && lunesDe(c.fecha) === lunes).length; }
+function revisarHorario(base, fecha, hora, excluir) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || "") || !/^\d{2}:\d{2}$/.test(hora || "")) return "Indica la fecha y la hora de la cita.";
+  const [y, m, d] = fecha.split("-").map(Number);
+  if (!AGENDA.dias.includes(new Date(y, m - 1, d).getDay())) return "Ese día el taller no abre. Elige otro día.";
+  const ultima = String(Number(AGENDA.cierra.slice(0, 2)) - 1).padStart(2, "0") + AGENDA.cierra.slice(2);
+  if (hora < AGENDA.abre || hora > ultima) return "El taller atiende de " + AGENDA.abre + " a " + AGENDA.cierra + " h. La última cita es a las " + ultima + " h.";
+  if (momentoCita(fecha, hora) < new Date(Date.now() + 60 * 60e3)) return "Elige una fecha y hora futura (con al menos 1 hora de anticipación).";
+  if (citasDeSemana(base, lunesDe(fecha), excluir) >= AGENDA.cupoSemanal) return "Esa semana ya no hay lugar disponible (cupo de " + AGENDA.cupoSemanal + " autos). Elige otra semana.";
+  return null;
+}
+
+/* ---------------- Cotización digital ---------------- */
+const TIPOS_CONCEPTO = ["Mano de obra", "Refacción"];
+function limpiarConceptos(items, previos) {
+  const antes = Object.fromEntries((previos || []).map(x => [x.id, x]));
+  return (Array.isArray(items) ? items : []).slice(0, 40).map(x => {
+    const id = idValido(x && x.id) && antes[x.id] ? x.id : nuevoId();
+    const precio = Math.max(0, Math.round(Number(String((x && x.precio) ?? "").replace(/[^\d.]/g, "")) * 100) / 100 || 0);
+    const concepto = txt(120)(x && x.concepto);
+    const viejo = antes[id];
+    // si cambió el concepto o el precio, el cliente debe volver a decidir
+    const decision = viejo && viejo.concepto === concepto && viejo.precio === precio ? viejo.decision || "pendiente" : "pendiente";
+    return { id, concepto, tipo: TIPOS_CONCEPTO.includes(x && x.tipo) ? x.tipo : "Refacción", precio, decision };
+  }).filter(x => x.concepto);
+}
+const totalCot = (c, soloAprobados) => (c && Array.isArray(c.items) ? c.items : []).filter(x => !soloAprobados || x.decision === "aprobado").reduce((a, x) => a + (Number(x.precio) || 0), 0);
+function cotPublica(e) {
+  const c = e.cotizacion || {};
+  const placas = String(e.placas || "");
+  return {
+    taller: { nombre: TALLER_NOMBRE, telefono: TALLER_TEL },
+    vehiculo: { modelo: e.vehiculo || "", anio: e.anio || "", placas: placas.length > 3 ? "•••" + placas.slice(-3) : placas },
+    estado: c.estado || "borrador", enviada: c.enviada || "", respondida: c.respondida || "", nota: c.nota || "",
+    items: (c.items || []).map(({ id, concepto, tipo, precio, decision }) => ({ id, concepto, tipo, precio, decision })),
+    total: totalCot(c), aprobado: totalCot(c, true)
+  };
+}
+function buscarPorToken(campo, token) {
+  let e = db.expedientes.find(x => (campo === "qr" ? x.qr : x.cotizacion && x.cotizacion.token) === token);
+  let base = db, demo = false;
+  if (!e && token.startsWith("demo")) for (const d of demos.values()) {
+    e = d.db.expedientes.find(x => (campo === "qr" ? x.qr : x.cotizacion && x.cotizacion.token) === token);
+    if (e) { base = d.db; demo = true; break; }
+  }
+  return e ? { e, base, demo } : null;
+}
+
+/* ---------------- Fotos de evidencia ---------------- */
+const DIR_FOTOS = path.join(DATA_DIR, "fotos");
+const fotosDemo = new Map();   // id → Buffer (solo pruebas, en memoria)
+const fotoValida = id => typeof id === "string" && /^(demo)?[A-Za-z0-9_-]{16,40}$/.test(id);
+function decodificarJpeg(dataUrl) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+  if (!m) return null;
+  const buf = Buffer.from(m[1], "base64");
+  if (buf.length < 200 || buf.length > 1.5 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return null;
+  return buf;
+}
+
+/* ---------------- Respaldo semanal a Supabase Storage ---------------- */
+const NUBE = { url: (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), clave: process.env.SUPABASE_SERVICE_KEY || "", bucket: process.env.SUPABASE_BUCKET || "autolab-respaldos" };
+const nubeLista = () => !!(NUBE.url && NUBE.clave && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(NUBE.url));
+async function respaldarNube(motivo) {
+  if (!nubeLista()) return { ok: false, error: "Falta configurar SUPABASE_URL y SUPABASE_SERVICE_KEY en Railway." };
+  const fecha = new Date();
+  const nombre = "autolab-" + isoLocal(fecha) + "-" + String(fecha.getHours()).padStart(2, "0") + String(fecha.getMinutes()).padStart(2, "0") + ".json";
+  const cuerpo = JSON.stringify({ tipo: "autolab-respaldo-completo", fecha: fecha.toISOString(), motivo, ...db });
+  try {
+    const r = await fetch(NUBE.url + "/storage/v1/object/" + encodeURIComponent(NUBE.bucket) + "/" + nombre, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + NUBE.clave, apikey: NUBE.clave, "Content-Type": "application/json", "x-upsert": "true" },
+      body: cuerpo
+    });
+    if (!r.ok) { const t = await r.text().catch(() => ""); throw new Error("Supabase respondió " + r.status + " " + t.slice(0, 160)); }
+    db.meta.ultimoRespaldo = fecha.toISOString(); db.meta.ultimoRespaldoArchivo = nombre; db.meta.errorRespaldo = "";
+    await guardar();
+    console.log("Respaldo en Supabase: " + nombre);
+    return { ok: true, archivo: nombre, fecha: db.meta.ultimoRespaldo };
+  } catch (e) {
+    db.meta.errorRespaldo = String(e.message || e).slice(0, 200);
+    await guardar().catch(() => {});
+    console.error("Error al respaldar en Supabase:", e.message);
+    return { ok: false, error: db.meta.errorRespaldo };
+  }
+}
+setInterval(() => {
+  const ult = Date.parse(db.meta.ultimoRespaldo || 0) || 0;
+  if (nubeLista() && Date.now() - ult > 7 * 864e5) respaldarNube("semanal");
+}, 60 * 60e3).unref();
+
 /* ---------------- Historial de servicios y etiqueta QR ---------------- */
 const TALLER_NOMBRE = process.env.TALLER_NOMBRE || "AutoLab Servicio Automotriz";
 const TALLER_TEL = process.env.TALLER_TEL || "452 252 7996";
@@ -221,7 +329,7 @@ function fichaPublica(e) {
     taller: { nombre: TALLER_NOMBRE, telefono: TALLER_TEL },
     vehiculo: { modelo: e.vehiculo || "", anio: e.anio || "", placas: placas.length > 3 ? "•••" + placas.slice(-3) : placas, km: e.km || (ult && ult.km) || "", estado: e.estado || "" },
     proximo: ult ? { km: ult.proximoKm || "", fecha: ult.proximaFecha || "" } : null,
-    servicios: servicios.slice(0, 20).map(({ fecha, km, aceite, filtros, trabajos }) => ({ fecha, km, aceite, filtros, trabajos }))
+    servicios: servicios.slice(0, 20).map(({ fecha, km, aceite, filtros, trabajos, fotos }) => ({ fecha, km, aceite, filtros, trabajos, fotos: (fotos || []).filter(fotoValida) }))
   };
 }
 
@@ -243,10 +351,27 @@ function datosDemo() {
       servicios: [{ id: nuevoId(), fecha: fechaRel(-1), km: "128400", aceite: "10W-30", filtros: "Aceite, aire y gasolina", trabajos: "Afinación mayor: bujías, filtros y limpieza de inyectores.", proximoKm: "138400", proximaFecha: fechaRel(150) }] },
     { id: nuevoId(), cliente: "Rosa Ejemplo", telefono: "4520000002", vehiculo: "VW Jetta", anio: "2018", placas: "DEM-003", km: "90500", estado: "En revisión", notas: "Diagnóstico por escáner: testigo de motor.", creado: new Date().toISOString(), qr: qr3, servicios: [] }
   ];
+  // Cotización enviada al Cliente Demo (Versa) para que la pruebe aprobando o rechazando
+  exp[0].estado = "Cotización pendiente";
+  exp[0].cotizacion = { token: "demo" + nuevoQr(), estado: "enviada", enviada: new Date().toISOString(), items: [
+    { id: nuevoId(), concepto: "Balatas delanteras (juego)", tipo: "Refacción", precio: 850, decision: "pendiente" },
+    { id: nuevoId(), concepto: "Rectificado de discos", tipo: "Mano de obra", precio: 600, decision: "pendiente" },
+    { id: nuevoId(), concepto: "Cambio de balatas", tipo: "Mano de obra", precio: 450, decision: "pendiente" },
+    { id: nuevoId(), concepto: "Líquido de frenos DOT 4", tipo: "Refacción", precio: 220, decision: "pendiente" }
+  ] };
+  // Vehículos ya entregados este mes, para ver ingresos y ticket promedio
+  const entregados = [["Ford Fiesta", "2017", "DEM-004", 3150, "Mantenimiento / Afinación", -3], ["Toyota Corolla", "2019", "DEM-005", 4890, "Frenos y suspensión", -6], ["Kia Rio", "2021", "DEM-006", 1200, "Diagnóstico por escáner", -9], ["Nissan March", "2015", "DEM-007", 2650, "Mantenimiento / Afinación", -12]];
+  for (const [vehiculo, anio, placas, total, servicio, dias] of entregados) {
+    const f = new Date(Date.now() + dias * 864e5);
+    exp.push({ id: nuevoId(), cliente: "Cliente de muestra", telefono: "4529" + placas.slice(-3) + "000", vehiculo, anio, placas, km: String(40000 + total * 10), estado: "Entregado", notas: servicio, creado: f.toISOString(), qr: "demo" + nuevoQr(), entregadoEn: f.toISOString(), total: String(total),
+      servicios: [{ id: nuevoId(), fecha: fechaRel(dias), km: String(40000 + total * 10), aceite: "5W-30", filtros: "Aceite", trabajos: servicio, proximoKm: String(50000 + total * 10), proximaFecha: fechaRel(dias + 180) }] });
+  }
+  // Un vehículo cuyo próximo servicio vence pronto (para el recordatorio)
+  exp[1].servicios[0].proximaFecha = fechaRel(12);
   const citas = [
-    { id: nuevoId(), nombre: "Cliente Demo", telefono: "4520000001", auto: "Nissan Versa 2020", servicio: "Mantenimiento / Afinación", fecha: fechaRel(3), hora: "10:00", estado: "Agendada", usuario: "cliente.demo", origen: "cliente", sintomas: [], notas: "Quiero cambio de aceite.", creado: new Date().toISOString() },
-    { id: nuevoId(), nombre: "Luis Prueba", telefono: "4520000003", auto: "Mazda 3 2019", servicio: "Frenos y suspensión", fecha: fechaRel(1), hora: "12:30", estado: "Agendada", sintomas: ["Ruido al frenar"], notas: "", creado: new Date().toISOString() },
-    { id: nuevoId(), nombre: "Rosa Ejemplo", telefono: "4520000002", auto: "VW Jetta 2018", servicio: "Diagnóstico por escáner", fecha: fechaRel(0), hora: "09:00", estado: "Confirmada", respuesta: "Hola Rosa, tu vehículo quedó programado para hoy a las 09:00 h.", sintomas: ["Testigo encendido"], notas: "", creado: new Date().toISOString() }
+    { id: nuevoId(), nombre: "Cliente Demo", telefono: "4520000001", auto: "Nissan Versa 2020", servicio: "Mantenimiento / Afinación", fecha: fechaRel(3), hora: "18:00", estado: "Agendada", usuario: "cliente.demo", origen: "cliente", sintomas: [], notas: "Quiero cambio de aceite.", creado: new Date().toISOString() },
+    { id: nuevoId(), nombre: "Luis Prueba", telefono: "4520000003", auto: "Mazda 3 2019", servicio: "Frenos y suspensión", fecha: fechaRel(1), hora: "16:30", estado: "Agendada", sintomas: ["Ruido al frenar"], notas: "", creado: new Date().toISOString() },
+    { id: nuevoId(), nombre: "Rosa Ejemplo", telefono: "4520000002", auto: "VW Jetta 2018", servicio: "Diagnóstico por escáner", fecha: fechaRel(0), hora: "20:00", estado: "Confirmada", respuesta: "Hola Rosa, tu vehículo quedó programado para hoy a las 20:00 h.", sintomas: ["Testigo encendido"], notas: "", creado: new Date().toISOString() }
   ];
   const usuarios = [
     { usuario: "taller.demo", rol: "admin", nombre: "Taller de prueba" },
@@ -264,13 +389,13 @@ const SEGURIDAD = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "SAMEORIGIN",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Permissions-Policy": "camera=(self), microphone=(), geolocation=()",
   "Content-Security-Policy": [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: https:",
+    "img-src 'self' data: blob: https:",
     "frame-src https://maps.google.com https://www.google.com",
     "connect-src 'self'",
     "base-uri 'self'",
@@ -320,10 +445,37 @@ async function api(req, res, ruta) {
   /* ----- Ficha pública del vehículo (lo que abre el QR del parasol) ----- */
   const mp = ruta.match(/^\/api\/publico\/vehiculo\/([A-Za-z0-9_-]{16,40})$/);
   if (mp && metodo === "GET") {
-    let e = db.expedientes.find(x => x.qr === mp[1]);
-    if (!e && mp[1].startsWith("demo")) for (const d of demos.values()) { e = d.db.expedientes.find(x => x.qr === mp[1]); if (e) break; }
-    if (!e) return json(res, 404, { error: "No encontramos este vehículo. Pregunta en el taller." });
-    return json(res, 200, fichaPublica(e));
+    const h = buscarPorToken("qr", mp[1]);
+    if (!h) return json(res, 404, { error: "No encontramos este vehículo. Pregunta en el taller." });
+    return json(res, 200, fichaPublica(h.e));
+  }
+
+  /* ----- Cotización: el cliente aprueba o rechaza cada concepto desde el enlace ----- */
+  const mc = ruta.match(/^\/api\/publico\/cotizacion\/([A-Za-z0-9_-]{16,44})$/);
+  if (mc) {
+    const h = buscarPorToken("cot", mc[1]);
+    if (!h || !h.e.cotizacion || h.e.cotizacion.estado === "borrador") return json(res, 404, { error: "Esta cotización no existe o ya no está disponible." });
+    const c = h.e.cotizacion;
+    if (metodo === "GET") return json(res, 200, cotPublica(h.e));
+    if (metodo === "POST") {
+      if (h.e.estado !== "Cotización pendiente") return json(res, 409, { error: "El taller ya cerró esta cotización. Si quieres cambiar algo, comunícate al " + TALLER_TEL + "." });
+      const b = await leerCuerpo(req, 8192);
+      const dec = b && typeof b.decisiones === "object" ? b.decisiones : {};
+      for (const it of c.items) if (["aprobado", "rechazado"].includes(dec[it.id])) it.decision = dec[it.id];
+      if (c.items.some(x => x.decision === "pendiente")) return json(res, 400, { error: "Elige Aprobar o Rechazar en cada concepto." });
+      c.estado = "respondida"; c.respondida = new Date().toISOString(); c.nota = txt(300)(b.nota);
+      if (h.base === db) await guardar();
+      return json(res, 200, cotPublica(h.e));
+    }
+  }
+
+  /* ----- Disponibilidad de la agenda (solo cuántos lugares quedan por semana) ----- */
+  if (ruta === "/api/disponibilidad" && metodo === "GET") {
+    const ses = sesionDe(req), base = ses && ses.demo && demos.get(ses.token) ? demos.get(ses.token).db : db;
+    const semanas = {};
+    const hoy = new Date();
+    for (let k = 0; k < 12; k++) { const f = new Date(hoy); f.setDate(f.getDate() + 7 * k); const l = lunesDe(isoLocal(f)); semanas[l] = Math.max(0, AGENDA.cupoSemanal - citasDeSemana(base, l)); }
+    return json(res, 200, { cupoSemanal: AGENDA.cupoSemanal, abre: AGENDA.abre, cierra: AGENDA.cierra, dias: AGENDA.dias, horasCambio: AGENDA.horasCambio, semanas });
   }
 
   /* ----- Probar el sistema con datos ficticios ----- */
@@ -355,6 +507,10 @@ async function api(req, res, ruta) {
     const b = await leerCuerpo(req, 16 * 1024);
     const datos = await validarCliente(b);
     if (datos.error) return json(res, datos.status || 400, { error: datos.error });
+    if (b.cita && typeof b.cita === "object") {
+      const err = revisarHorario(db, b.cita.fecha, b.cita.hora);
+      if (err) return json(res, 409, { error: err });
+    }
     const u = { ...datos, rol: "cliente", verificado: false, origen: "registro", creado: new Date().toISOString() };
     db.usuarios.push(u);
     if (b.cita && typeof b.cita === "object") {
@@ -418,9 +574,14 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
       expedientes: (verificado ? mios(db.expedientes) : []).map(e => {
         if (!e.qr) e.qr = (s.demo ? "demo" : "") + nuevoQr();
         const f = fichaPublica(e);
-        return { id: e.id, vehiculo: e.vehiculo, anio: e.anio, placas: e.placas, km: e.km, estado: e.estado, notas: e.notas, creado: e.creado, qr: e.qr, proximo: f.proximo, servicios: f.servicios };
+        const c = e.cotizacion && e.cotizacion.estado !== "borrador" ? { ...cotPublica(e), token: e.cotizacion.token, abierta: e.estado === "Cotización pendiente" } : null;
+        return { id: e.id, vehiculo: e.vehiculo, anio: e.anio, placas: e.placas, km: e.km, estado: e.estado, notas: e.notas, creado: e.creado, qr: e.qr, proximo: f.proximo, servicios: f.servicios, cotizacion: c };
       }),
-      citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas, respuesta }) => ({ id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas, respuesta: respuesta || "" }))
+      citas: mios(db.citas).map(({ id, servicio, fecha, hora, auto, estado, notas, respuesta, usuario }) => ({
+        id, servicio, fecha, hora, auto, estado: estado || "Agendada", notas, respuesta: respuesta || "",
+        puedeCambiar: usuario === s.usuario && ACTIVAS.includes(estado || "Agendada") && momentoCita(fecha, hora) - Date.now() > AGENDA.horasCambio * 3600e3
+      })),
+      horasCambio: AGENDA.horasCambio
     });
   }
   if (ruta === "/api/mis-citas" && metodo === "POST") {
@@ -434,10 +595,31 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
     cita.usuario = s.usuario;
     cita.respuesta = ""; cita.respondida = "";   // solo el taller puede responder
     cita.creado = new Date().toISOString();
-    if (!cita.fecha || !cita.hora) return json(res, 400, { error: "Indica la fecha y la hora" });
+    const errH = revisarHorario(db, cita.fecha, cita.hora);
+    if (errH) return json(res, 409, { error: errH });
     db.citas.unshift(cita);
     await guardar();
     return json(res, 201, { ok: true });
+  }
+  // El cliente cancela o reagenda su cita (hasta X horas antes)
+  const mcc = ruta.match(/^\/api\/mis-citas\/([a-z0-9]{6,40})\/(cancelar|reagendar)$/i);
+  if (mcc && metodo === "POST") {
+    if (s.rol !== "cliente") return json(res, 403, { error: "Solo para clientes" });
+    const c = db.citas.find(x => x.id === mcc[1] && x.usuario === s.usuario);
+    if (!c) return json(res, 404, { error: "No encontramos esa cita en tu cuenta." });
+    if (!ACTIVAS.includes(c.estado || "Agendada")) return json(res, 409, { error: "Esta cita ya no se puede cambiar." });
+    if (momentoCita(c.fecha, c.hora) - Date.now() <= AGENDA.horasCambio * 3600e3) return json(res, 409, { error: "Solo puedes cambiarla hasta " + AGENDA.horasCambio + " horas antes. Llámanos al " + TALLER_TEL + "." });
+    if (mcc[2] === "cancelar") {
+      c.estado = "Cancelada"; c.respuesta = "Cancelada por el cliente desde su cuenta."; c.respondida = new Date().toISOString();
+    } else {
+      const b = await leerCuerpo(req, 2048);
+      const errH = revisarHorario(db, b.fecha, b.hora, c.id);
+      if (errH) return json(res, 409, { error: errH });
+      c.historial = [...(c.historial || []), { de: c.fecha + " " + c.hora, cuando: new Date().toISOString() }].slice(-10);
+      c.fecha = b.fecha; c.hora = b.hora; c.estado = "Agendada"; c.respuesta = ""; c.respondida = ""; c.reagendada = new Date().toISOString();
+    }
+    await guardar();
+    return json(res, 200, { ok: true });
   }
 
   /* ----- A partir de aquí, solo administrador ----- */
@@ -482,6 +664,15 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
     }
   }
 
+  if (ruta === "/api/respaldo/nube") {
+    const meta = db.meta || {};
+    if (metodo === "GET") return json(res, 200, { configurado: !s.demo && nubeLista(), demo: !!s.demo, bucket: NUBE.bucket, ultimo: meta.ultimoRespaldo || "", archivo: meta.ultimoRespaldoArchivo || "", error: meta.errorRespaldo || "" });
+    if (metodo === "POST") {
+      if (s.demo) return json(res, 200, { ok: false, error: "En la prueba no se hacen respaldos reales." });
+      return json(res, 200, await respaldarNube("manual"));
+    }
+  }
+
   if (ruta === "/api/respaldo") {
     if (metodo === "GET") {
       return json(res, 200, { tipo: "autolab-respaldo", fecha: new Date().toISOString(), expedientes: db.expedientes, citas: db.citas },
@@ -494,7 +685,12 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
         const it = { ...limpiar(col, x || {}, false), id: idValido(x && x.id) ? x.id : nuevoId() };
         if (col === "expedientes") {
           it.qr = qrValido(x && x.qr) ? x.qr : nuevoQr();
-          it.servicios = Array.isArray(x && x.servicios) ? x.servicios.slice(0, 200).map(sv => ({ ...limpiarServicio(sv), id: idValido(sv && sv.id) ? sv.id : nuevoId() })) : [];
+          it.servicios = Array.isArray(x && x.servicios) ? x.servicios.slice(0, 200).map(sv => ({ ...limpiarServicio(sv), id: idValido(sv && sv.id) ? sv.id : nuevoId(), fotos: Array.isArray(sv && sv.fotos) ? sv.fotos.filter(fotoValida).slice(0, 3) : [] })) : [];
+          if (x && x.cotizacion && typeof x.cotizacion === "object") {
+            const c = x.cotizacion;
+            it.cotizacion = { items: limpiarConceptos(c.items, c.items), estado: ["borrador", "enviada", "respondida"].includes(c.estado) ? c.estado : "borrador", token: qrValido(c.token) ? c.token : nuevoQr(), enviada: txt(30)(c.enviada), respondida: txt(30)(c.respondida), nota: txt(300)(c.nota) };
+          }
+          for (const k of ["entregadoEn"]) if (x && typeof x[k] === "string") it[k] = x[k].slice(0, 30);
         }
         if (col === "citas") for (const k of ["usuario", "origen"]) if (x && typeof x[k] === "string") it[k] = x[k].slice(0, 40);
         return it;
@@ -503,6 +699,54 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
       db.citas = conId("citas", b.citas);
       await guardar();
       return json(res, 200, { expedientes: db.expedientes.length, citas: db.citas.length });
+    }
+  }
+
+  const mcz = ruta.match(/^\/api\/expedientes\/([a-z0-9]{6,40})\/cotizacion(\/enviar)?$/i);
+  if (mcz) {
+    const e = db.expedientes.find(x => x.id === mcz[1]);
+    if (!e) return json(res, 404, { error: "No existe ese expediente" });
+    if (!mcz[2] && metodo === "PUT") {
+      const b = await leerCuerpo(req, 32 * 1024);
+      const previo = e.cotizacion || {};
+      const items = limpiarConceptos(b.items, previo.items);
+      e.cotizacion = { ...previo, items, token: previo.token || (s.demo ? "demo" : "") + nuevoQr(), estado: previo.estado || "borrador" };
+      if (items.some(x => x.decision === "pendiente") && e.cotizacion.estado === "respondida") e.cotizacion.estado = "enviada";
+      if ("garantia" in b) e.garantia = txt(200)(b.garantia);
+      await guardar();
+      return json(res, 200, e);
+    }
+    if (mcz[2] && metodo === "POST") {
+      if (!e.cotizacion || !e.cotizacion.items || !e.cotizacion.items.length) return json(res, 400, { error: "Agrega al menos un concepto antes de enviarla." });
+      if (e.cotizacion.items.every(x => x.decision !== "pendiente") && e.cotizacion.estado === "respondida") return json(res, 200, e);
+      e.cotizacion.estado = "enviada"; e.cotizacion.enviada = new Date().toISOString();
+      e.estado = "Cotización pendiente";
+      await guardar();
+      return json(res, 200, e);
+    }
+  }
+  const mf = ruta.match(/^\/api\/expedientes\/([a-z0-9]{6,40})\/servicios\/([a-z0-9]{6,40})\/fotos(?:\/((?:demo)?[A-Za-z0-9_-]{16,40}))?$/i);
+  if (mf) {
+    const e = db.expedientes.find(x => x.id === mf[1]);
+    const sv = e && (e.servicios || []).find(x => x.id === mf[2]);
+    if (!sv) return json(res, 404, { error: "No existe ese servicio" });
+    sv.fotos = Array.isArray(sv.fotos) ? sv.fotos : [];
+    if (!mf[3] && metodo === "POST") {
+      if (sv.fotos.length >= 3) return json(res, 400, { error: "Cada servicio admite hasta 3 fotos." });
+      const buf = decodificarJpeg((await leerCuerpo(req, 2.2 * 1024 * 1024)).imagen);
+      if (!buf) return json(res, 400, { error: "La foto debe ser JPEG de máximo 1.5 MB." });
+      const id = (s.demo ? "demo" : "") + crypto.randomBytes(15).toString("base64url");
+      if (s.demo) { if (fotosDemo.size > 400) fotosDemo.delete(fotosDemo.keys().next().value); fotosDemo.set(id, buf); }
+      else { await fsp.mkdir(DIR_FOTOS, { recursive: true }); await fsp.writeFile(path.join(DIR_FOTOS, id + ".jpg"), buf); }
+      sv.fotos.push(id);
+      await guardar();
+      return json(res, 201, e);
+    }
+    if (mf[3] && metodo === "DELETE") {
+      sv.fotos = sv.fotos.filter(x => x !== mf[3]);
+      if (mf[3].startsWith("demo")) fotosDemo.delete(mf[3]); else await fsp.unlink(path.join(DIR_FOTOS, mf[3] + ".jpg")).catch(() => {});
+      await guardar();
+      return json(res, 200, e);
     }
   }
 
@@ -548,8 +792,13 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
       const i = db[col].findIndex(x => x.id === id);
       if (i < 0) return json(res, 404, { error: "No existe" });
       if (metodo === "PATCH") {
+        const antesEstado = db[col][i].estado;
         db[col][i] = { ...db[col][i], ...limpiar(col, await leerCuerpo(req), true) };
         const it = db[col][i];
+        if (col === "expedientes" && it.estado === "Entregado" && antesEstado !== "Entregado") {
+          it.entregadoEn = new Date().toISOString();
+          if (!it.total) it.total = String(totalCot(it.cotizacion, true));
+        }
         if (col === "citas" && it.usuario && ["Confirmada", "Atendida"].includes(it.estado)) {
           const cli = db.usuarios.find(x => x.usuario === it.usuario && x.rol === "cliente");
           if (cli && cli.verificado === false) { cli.verificado = true; cli.verificadoPor = "cita " + it.id; }
@@ -571,7 +820,7 @@ async function apiConSesion(req, res, ruta, s, db, guardar) {
 const TIPOS = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-  ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon"
+  ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 function estatico(req, res, ruta) {
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { Allow: "GET, HEAD" }); return res.end(); }
@@ -581,12 +830,22 @@ function estatico(req, res, ruta) {
   fs.stat(archivo, (err, st) => {
     const servir = (f, status) => {
       const ext = path.extname(f).toLowerCase();
-      res.writeHead(status, { ...SEGURIDAD, "Content-Type": TIPOS[ext] || "application/octet-stream", "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=3600" });
+      const sinCache = ext === ".html" || path.basename(f) === "sw.js" || ext === ".webmanifest";
+      res.writeHead(status, { ...SEGURIDAD, "Content-Type": TIPOS[ext] || "application/octet-stream", "Cache-Control": sinCache ? "no-cache" : "public, max-age=3600", ...(path.basename(f) === "sw.js" ? { "Service-Worker-Allowed": "/" } : {}) });
       if (req.method === "HEAD") return res.end();
       fs.createReadStream(f).pipe(res);
     };
+    if (!err && st.isFile() && path.basename(archivo) === "index.html") {
+      // La vista previa al compartir (Open Graph) necesita la dirección completa del sitio
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").replace(/[^a-z0-9.:-]/gi, "");
+      return fsp.readFile(archivo, "utf8").then(t => {
+        res.writeHead(200, { ...SEGURIDAD, "Content-Type": TIPOS[".html"], "Cache-Control": "no-cache" });
+        res.end(req.method === "HEAD" ? undefined : t.split("__ORIGEN__").join((esHttps(req) ? "https://" : "http://") + host));
+      });
+    }
     if (!err && st.isFile()) return servir(archivo, 200);
-    servir(path.join(ROOT, "index.html"), path.extname(ruta) ? 404 : 200);
+    if (!path.extname(ruta)) return estatico(req, res, "/index.html");
+    servir(path.join(ROOT, "index.html"), 404);
   });
 }
 
@@ -597,6 +856,13 @@ const servidor = http.createServer(async (req, res) => {
   catch { res.writeHead(400); return res.end("Solicitud inválida"); }
   if (ruta === "/salud") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
   if (/^\/v\/[A-Za-z0-9_-]{16,40}\/?$/.test(ruta)) return estatico(req, res, "/vehiculo.html");
+  if (/^\/c\/[A-Za-z0-9_-]{16,44}\/?$/.test(ruta)) return estatico(req, res, "/cotizacion.html");
+  const fm = ruta.match(/^\/fotos\/((?:demo)?[A-Za-z0-9_-]{16,40})\.jpg$/);
+  if (fm) {
+    const enviar = buf => { res.writeHead(200, { ...SEGURIDAD, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }); res.end(buf); };
+    if (fm[1].startsWith("demo")) { const b = fotosDemo.get(fm[1]); if (b) return enviar(b); res.writeHead(404); return res.end(); }
+    return fsp.readFile(path.join(DIR_FOTOS, fm[1] + ".jpg")).then(enviar, () => { res.writeHead(404); res.end(); });
+  }
   if (ruta.startsWith("/api/")) {
     try { await api(req, res, ruta); }
     catch (e) {
