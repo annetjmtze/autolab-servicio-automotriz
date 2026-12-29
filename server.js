@@ -95,6 +95,28 @@ async function asegurarAdmin() {
   }
 }
 
+/* ---------------- Activación del taller (primera vez) ----------------
+   Si todavía no existe la cuenta del administrador, el servidor genera un código de un
+   solo uso y lo escribe SOLO en los registros (logs) del servidor. Quien tiene acceso a
+   Railway lo copia, entra a la página y crea su propia contraseña. Al activarse, el
+   código deja de servir. Cada reinicio genera uno nuevo mientras siga sin administrador. */
+let CODIGO_ACTIVACION = null;
+const hayAdmin = () => db.usuarios.some(u => u.rol === "admin");
+const usuarioAdmin = () => String(process.env.ADMIN_USUARIO || "autolab").trim().toLowerCase() || "autolab";
+function prepararActivacion() {
+  if (hayAdmin()) { CODIGO_ACTIVACION = null; return; }
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const b = crypto.randomBytes(10);
+  const c = [...b].map(x => abc[x % abc.length]).join("");
+  CODIGO_ACTIVACION = c.slice(0, 5) + "-" + c.slice(5, 10);
+  console.log("\n=====================================================");
+  console.log("  AutoLab: falta activar la cuenta del taller.");
+  console.log("  Usuario: " + usuarioAdmin());
+  console.log("  Código de activación: " + CODIGO_ACTIVACION);
+  console.log("  Abre la página → Iniciar sesión → Activar cuenta del taller.");
+  console.log("=====================================================\n");
+}
+
 /* ---------------- Sesiones ---------------- */
 const sesiones = new Map(); // token → { usuario, expira }
 function crearSesion(u) {
@@ -478,7 +500,39 @@ async function api(req, res, ruta) {
     return json(res, 200, { cupoSemanal: AGENDA.cupoSemanal, abre: AGENDA.abre, cierra: AGENDA.cierra, dias: AGENDA.dias, horasCambio: AGENDA.horasCambio, semanas });
   }
 
-  /* ----- Probar el sistema con datos ficticios ----- */
+  /* ----- Activar la cuenta del taller por primera vez ----- */
+  if (ruta === "/api/activacion" && metodo === "GET") {
+    return json(res, 200, { pendiente: !hayAdmin(), usuario: hayAdmin() ? null : usuarioAdmin() });
+  }
+  if (ruta === "/api/activacion" && metodo === "POST") {
+    const ip = ipDe(req);
+    const min = bloqueado("act:" + ip);
+    if (min) return json(res, 429, { error: "Demasiados intentos. Intenta de nuevo en " + min + " min." });
+    if (hayAdmin() || !CODIGO_ACTIVACION) return json(res, 409, { error: "La cuenta del taller ya está activada. Inicia sesión normalmente." });
+    const b = await leerCuerpo(req, 4096);
+    const codigo = String(b.codigo || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const real = CODIGO_ACTIVACION.replace("-", "");
+    const ok = codigo.length === real.length && crypto.timingSafeEqual(Buffer.from(codigo), Buffer.from(real));
+    if (!ok) { registrarFallo("act:" + ip); return json(res, 401, { error: "El código no es correcto. Cópialo de los registros (logs) de Railway." }); }
+    const pw = String(b.password || "");
+    if (pw.length < 10 || pw.length > 200) return json(res, 400, { error: "La contraseña debe tener entre 10 y 200 caracteres." });
+    const usuario = usuarioAdmin();
+    const previo = db.usuarios.find(u => u.usuario === usuario);
+    if (previo) { previo.rol = "admin"; previo.hash = await hashPassword(pw); previo.cambiado = new Date().toISOString(); }
+    else db.usuarios.push({ usuario, rol: "admin", nombre: "Administrador", hash: await hashPassword(pw), creado: new Date().toISOString() });
+    CODIGO_ACTIVACION = null;
+    intentos.delete("act:" + ip);
+    await guardar();
+    console.log("Cuenta del taller activada: " + usuario);
+    const u = db.usuarios.find(x => x.usuario === usuario);
+    const token = crearSesion(u);
+    return json(res, 200, { usuario: u.usuario, rol: "admin", nombre: u.nombre || "" }, { "Set-Cookie": cookieSesion(req, token, SESION_HORAS * 3600) });
+  }
+
+  /* ----- Modo de prueba con datos ficticios: desactivado (solo si DEMO=1) ----- */
+  if (ruta === "/api/demo" && metodo === "POST" && process.env.DEMO !== "1") {
+    return json(res, 404, { error: "El modo de prueba no está disponible." });
+  }
   if (ruta === "/api/demo" && metodo === "POST") {
     const ip = ipDe(req);
     const min = bloqueado("demo:" + ip);
@@ -877,5 +931,6 @@ const servidor = http.createServer(async (req, res) => {
 (async () => {
   cargar();
   await asegurarAdmin();
+  prepararActivacion();
   servidor.listen(PORT, () => console.log("AutoLab escuchando en el puerto " + PORT + " · datos en " + DATA_DIR));
 })().catch(e => { console.error(e); process.exit(1); });

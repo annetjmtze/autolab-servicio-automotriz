@@ -22,13 +22,18 @@ const eBack = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c 
 const mezcla = (a, b, t) => a + (b - a) * t;
 
 /* ---------- renderer y escena ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, movil() ? 1.5 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil(), alpha: false, powerPreference: "high-performance", stencil: false });
+// Resolución adaptativa: empieza moderada y baja sola si el equipo no alcanza 50 cuadros por segundo
+const PR_MAX = Math.min(devicePixelRatio, movil() ? 1.25 : 1.5);
+let pr = Math.min(PR_MAX, 1.25);
+renderer.setPixelRatio(pr);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(0x0b0509, 1);   // lienzo opaco: el navegador no tiene que mezclarlo con la página
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.2;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;     // la sombra solo se recalcula cuando las piezas se mueven
 
 const escena = new THREE.Scene();
 escena.fog = new THREE.FogExp2(0x130912, 0.075);
@@ -42,7 +47,7 @@ const camara = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
 const clave = new THREE.SpotLight(0xf6f0f2, 0, 30, 0.42, 0.65, 1.4);   // luz principal, de arriba a la izquierda
 clave.position.set(-4.5, 6, 6);
 clave.castShadow = true;
-clave.shadow.mapSize.set(1024, 1024);
+clave.shadow.mapSize.set(512, 512);
 clave.shadow.bias = -0.0004;
 escena.add(clave, clave.target);
 const contra = new THREE.PointLight(0xe04843, 0, 14, 1.6);               // contraluz carmesí
@@ -113,20 +118,20 @@ const texEstela = canvasTex(256, 16, (g, w, h) => {
 
 /* ---------- materiales ---------- */
 const M = {
-  hule: new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.86, metalness: 0, bumpMap: texDibujo, bumpScale: 1.4, sheen: 0.3, sheenColor: 0x302830 }),
-  costado: new THREE.MeshPhysicalMaterial({ color: 0x141113, roughness: 0.7, clearcoat: 0.15 }),
-  rin: new THREE.MeshPhysicalMaterial({ color: 0x3a373d, metalness: 1, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
-  ceja: new THREE.MeshPhysicalMaterial({ color: 0xd9d4d6, metalness: 1, roughness: 0.1 }),                    // orilla pulida
+  hule: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.86, metalness: 0, bumpMap: texDibujo, bumpScale: 1.4 }),
+  costado: new THREE.MeshStandardMaterial({ color: 0x141113, roughness: 0.7 }),
+  rin: new THREE.MeshStandardMaterial({ color: 0x3a373d, metalness: 1, roughness: 0.24 }),
+  ceja: new THREE.MeshStandardMaterial({ color: 0xd9d4d6, metalness: 1, roughness: 0.1 }),                    // orilla pulida
   disco: new THREE.MeshStandardMaterial({ color: 0x8f8c8f, metalness: 0.95, roughness: 0.34, map: texDisco }),
   campana: new THREE.MeshStandardMaterial({ color: 0x2a2729, metalness: 0.8, roughness: 0.5 }),
-  caliper: new THREE.MeshPhysicalMaterial({ color: 0x8a1420, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x2a0306, emissiveIntensity: 0.25 }),
-  birlo: new THREE.MeshPhysicalMaterial({ color: 0xb8b3b5, metalness: 1, roughness: 0.18 }),
-  tapon: new THREE.MeshPhysicalMaterial({ map: texTapon, metalness: 0.35, roughness: 0.25, clearcoat: 1 }),
+  caliper: new THREE.MeshStandardMaterial({ color: 0x8a1420, metalness: 0.35, roughness: 0.22, emissive: 0x2a0306, emissiveIntensity: 0.25 }),
+  birlo: new THREE.MeshStandardMaterial({ color: 0xb8b3b5, metalness: 1, roughness: 0.18 }),
+  tapon: new THREE.MeshStandardMaterial({ map: texTapon, metalness: 0.35, roughness: 0.25 }),
   giro: new THREE.MeshBasicMaterial({ map: texGiro, transparent: true, opacity: 0, depthWrite: false }),
 };
 
 /* ---------- geometría de la rueda (eje = Y local) ---------- */
-const SEG = movil() ? 72 : 120;
+const SEG = movil() ? 56 : 88;
 const torno = (pts, mat, seg = SEG) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat);
 
 // Llanta: perfil redondeado (banda de rodamiento + costados)
@@ -173,7 +178,7 @@ function hacerCara() {
   const g = new THREE.Group();
   const forma = new THREE.Shape();
   forma.moveTo(0.17, -0.036); forma.lineTo(0.705, -0.02); forma.quadraticCurveTo(0.72, 0, 0.705, 0.02); forma.lineTo(0.17, 0.036); forma.closePath();
-  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.045, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.012, bevelSegments: 4, steps: 1 });
+  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.045, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.012, bevelSegments: 2, steps: 1 });
   geo.rotateX(-Math.PI / 2);   // plano XZ, grosor en Y
   for (let i = 0; i < 5; i++) {
     for (const lado of [-1, 1]) {
@@ -208,7 +213,7 @@ function hacerBirlos() {
 }
 
 function hacerTapon() {
-  const geo = new THREE.CylinderGeometry(0.085, 0.09, 0.035, 64);
+  const geo = new THREE.CylinderGeometry(0.085, 0.09, 0.035, 40);
   const t = new THREE.Mesh(geo, [M.birlo, M.tapon, M.birlo]);
   t.position.y = 0.19;
   return t;
@@ -223,10 +228,10 @@ function hacerDisco() {
     const r = 0.36 + anillo * 0.08, n = 18;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + anillo * 0.12;
-      const h = new THREE.Path(); h.absarc(Math.cos(a) * r, Math.sin(a) * r, 0.014, 0, Math.PI * 2, true); forma.holes.push(h);
+      const h = new THREE.Path(); h.absarc(Math.cos(a) * r, Math.sin(a) * r, 0.015, 0, Math.PI * 2, true); forma.holes.push(h);
     }
   }
-  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.06, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, curveSegments: 48 });
+  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.06, bevelEnabled: false, curveSegments: 10 });
   geo.rotateX(-Math.PI / 2);
   // UV planas para el pulido radial
   const p = geo.attributes.position, uv = geo.attributes.uv;
@@ -244,7 +249,7 @@ function hacerCaliper() {
   forma.absarc(0, 0, 0.645, a0, a1, false);
   forma.absarc(0, 0, 0.5, a1, a0, true);
   forma.closePath();
-  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.17, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.035, bevelSegments: 4, curveSegments: 32 });
+  const geo = new THREE.ExtrudeGeometry(forma, { depth: 0.17, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.035, bevelSegments: 2, curveSegments: 16 });
   geo.rotateX(-Math.PI / 2);
   const m = new THREE.Mesh(geo, M.caliper);
   m.castShadow = true;
@@ -291,7 +296,7 @@ brillo.rotation.x = -Math.PI / 2; brillo.position.y = -0.995;
 escena.add(brillo);
 
 // Polvo suspendido en el aire (misterio)
-const nPolvo = movil() ? 260 : 520;
+const nPolvo = movil() ? 140 : 260;
 const polvoGeo = new THREE.BufferGeometry();
 const pp = new Float32Array(nPolvo * 3);
 for (let i = 0; i < nPolvo; i++) { pp[i * 3] = (Math.random() - 0.5) * 12; pp[i * 3 + 1] = Math.random() * 6 - 1.5; pp[i * 3 + 2] = (Math.random() - 0.5) * 10; }
@@ -301,7 +306,7 @@ escena.add(polvo);
 
 // Estelas de luces de ciudad
 const estelas = [];
-for (let i = 0; i < 14; i++) {
+for (let i = 0; i < 9; i++) {
   const e = new THREE.Mesh(new THREE.PlaneGeometry(3 + Math.random() * 3, 0.05 + Math.random() * 0.05), new THREE.MeshBasicMaterial({
     map: texEstela, color: i % 3 === 0 ? 0xe04843 : 0xffe6dc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
   e.position.set((Math.random() - 0.5) * 16, Math.random() * 3 - 0.4, -3 - Math.random() * 5);
@@ -348,6 +353,7 @@ const hud = {
 const TRAMOS_CAP = [[0, 0.17], [0.17, 0.36], [0.36, 0.56], [0.56, 0.76], [0.76, 1.01]];
 
 /* ---------- bucle ---------- */
+let quieto = 0, muestras = 0, sumaDt = 0;
 let objetivo = 0, actual = 0, visible = false, ancho = 0, alto = 0, angulo = 0, ultimo = performance.now();
 
 function medir() {
@@ -359,19 +365,31 @@ function medir() {
   camara.fov = camara.aspect < 0.8 ? 44 : 32;     // en celular se abre un poco el lente
   camara.updateProjectionMatrix();
 }
-function progresoScroll() {
-  const r = seccion.getBoundingClientRect();
-  const recorrido = seccion.offsetHeight - innerHeight;
-  return clamp(-r.top / Math.max(1, recorrido));
+let secTop = 0, recorrido = 1;
+function medirSeccion() {
+  secTop = seccion.getBoundingClientRect().top + scrollY;
+  recorrido = Math.max(1, seccion.offsetHeight - innerHeight);
 }
+medirSeccion();
+addEventListener("resize", medirSeccion);
+new ResizeObserver(medirSeccion).observe(document.body);
+const progresoScroll = () => clamp((scrollY - secTop) / recorrido);
 
 function cuadro(ahora) {
   const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
   if (!visible) { requestAnimationFrame(cuadro); return; }
   medir();
   objetivo = progresoScroll();
-  actual += (objetivo - actual) * (1 - Math.exp(-dt * (reduce ? 60 : 5.5)));   // inercia: el scroll se siente con peso
+  const antes = actual;
+  actual += (objetivo - actual) * (1 - Math.exp(-dt * (reduce ? 60 : 6.5)));   // inercia: el scroll se siente con peso
+  if (Math.abs(objetivo - actual) < 0.00005) actual = objetivo;
   const p = reduce ? 1 : actual;
+  const moviendo = Math.abs(actual - antes) > 0.00002;
+  // Sin scroll y sin giro rápido, basta con 30 cuadros por segundo (ahorra batería y GPU)
+  quieto = moviendo ? 0 : quieto + 1;
+  const rapido = p > 0.72;
+  if (!moviendo && !rapido && (quieto % 2 === 1)) { requestAnimationFrame(cuadro); return; }
+  if (moviendo && p < 0.75) renderer.shadowMap.needsUpdate = true;
 
   // Piezas
   for (const n in LLEGADAS) colocar(n, p);
@@ -393,7 +411,8 @@ function cuadro(ahora) {
   const dist = mezcla(3.4, movil() ? 6.2 : 5.1, eInOut(tramo(p, 0.0, 0.5))) - eInOut(tramo(p, 0.86, 1)) * (movil() ? 0.8 : 1.1);
   const alturaCam = mezcla(0.9, -0.25, eInOut(tramo(p, 0.3, 0.9)));
   const vibra = M.giro.opacity * 0.012;
-  camara.position.set(Math.sin(orb) * dist + (Math.random() - 0.5) * vibra, alturaCam + (Math.random() - 0.5) * vibra, Math.cos(orb) * dist);
+  const tv = ahora / 1000;
+  camara.position.set(Math.sin(orb) * dist + Math.sin(tv * 53) * vibra, alturaCam + Math.sin(tv * 71) * vibra, Math.cos(orb) * dist);
   camara.lookAt(0, mezcla(0.05, -0.05, p), 0);
   const corrido = camara.aspect > 1.1 ? mezcla(0.0, 0.85, eInOut(tramo(p, 0.08, 0.3))) : 0;
   raiz.position.set(corrido, camara.aspect > 1.1 ? 0 : 0.35, 0);
@@ -433,10 +452,24 @@ function cuadro(ahora) {
   });
 
   renderer.render(escena, camara);
+  // Calidad adaptativa: cada 40 cuadros revisa el promedio y ajusta la resolución
+  if (moviendo || rapido) {
+    sumaDt += dt; muestras++;
+    if (muestras >= 40) {
+      const prom = sumaDt / muestras; sumaDt = 0; muestras = 0;
+      const nuevo = prom > 0.022 ? Math.max(0.6, pr - 0.2) : prom < 0.0135 ? Math.min(PR_MAX, pr + 0.1) : pr;
+      if (Math.abs(nuevo - pr) > 0.01) { pr = nuevo; renderer.setPixelRatio(pr); ancho = 0; renderer.shadowMap.needsUpdate = true; }
+    }
+  }
   requestAnimationFrame(cuadro);
 }
 
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: "200px 0px" }).observe(seccion);
+new IntersectionObserver(([e]) => {
+  visible = e.isIntersecting;
+  document.documentElement.classList.toggle("en-ensamble", visible);
+  if (visible) { renderer.shadowMap.needsUpdate = true; ultimo = performance.now(); }
+}, { rootMargin: "0px" }).observe(seccion);
+renderer.shadowMap.needsUpdate = true;
 addEventListener("resize", () => { ancho = 0; });
 seccion.classList.add("ens-listo");
 requestAnimationFrame(cuadro);

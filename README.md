@@ -21,6 +21,25 @@ Por seguridad, una cuenta creada por el propio cliente queda **pendiente de veri
 
 El administrador crea, restablece la contraseña o elimina cuentas de cliente en "Cuentas de clientes" dentro del panel (contraseña de cliente: mínimo 8 caracteres; de administrador: mínimo 10).
 
+
+## Activar la cuenta del taller (primera vez)
+
+Si todavía no existe el administrador, al arrancar el servidor escribe en los registros
+(Railway → servicio → Deploy Logs) un **código de activación** de un solo uso:
+
+```
+AutoLab: falta activar la cuenta del taller.
+Usuario: autolab
+Código de activación: XXXXX-XXXXX
+```
+
+En la página, abre **Iniciar sesión**: aparece "Activa tu cuenta". Escribe el código y tu
+propia contraseña (mínimo 10 caracteres) y entras directo al panel. Después el código deja
+de servir y el inicio de sesión vuelve a ser normal. También puedes seguir usando
+`ADMIN_USUARIO` + `ADMIN_PASSWORD` como antes.
+
+El modo de prueba con datos ficticios está desactivado; se puede volver a encender con `DEMO=1`.
+
 ## Historial de servicios y etiqueta QR del parasol
 
 En cada expediente el administrador pulsa **Registrar servicio** (fecha, kilometraje, aceite, filtros, trabajos y próximo cambio; el próximo se sugiere a +10,000 km y 6 meses) y **Etiqueta QR**, que genera e imprime dos etiquetas (parasol y chica). Al escanearla se abre `/v/<código>`: la ficha pública del vehículo con kilometraje, trabajos y próximo cambio, con el nombre y teléfono del taller. No muestra el nombre ni el teléfono del cliente, y las placas salen ocultas excepto los últimos 3 caracteres. El código es aleatorio y no se puede adivinar. El cliente con cuenta también ve su historial y el próximo cambio en "Mi cuenta".

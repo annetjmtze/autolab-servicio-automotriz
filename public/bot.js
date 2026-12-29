@@ -151,8 +151,6 @@
       a: "Cada vehículo que atendemos lleva una etiqueta con código QR para el parasol. Al escanearla con la cámara del celular ves los kilómetros, los trabajos realizados y el próximo cambio, sin instalar nada.", acts: [A_CITA] },
     { k: ["proximo cambio", "proximo servicio", "cuando me toca", "cada cuanto"],
       a: "En la etiqueta QR de tu parasol y en “Mi cuenta” aparece tu próximo cambio en kilómetros y fecha. Normalmente es cada 10,000 km o 6 meses, lo que ocurra primero, según tu aceite y tu manual.", acts: [A_CITA] },
-    { k: ["probar", "prueba", "demo", "demostracion"],
-      a: "Puedes probar el sistema con datos ficticios desde el panel de inicio de sesión de la portada: “Probar como taller” o “Probar como cliente”. Nada de lo que hagas ahí afecta datos reales.", acts: [{ label: "Ir a la portada", href: "#inicio" }] },
     { k: ["datos necesito", "que datos", "que necesito", "requisitos", "como lleno", "llenar"],
       a: "Para pedir tu cita necesitas:\n• Tu nombre y teléfono.\n• Marca, modelo y año del vehículo.\n• El servicio, la fecha y la hora que prefieres.\nPlacas, kilometraje y síntomas son opcionales, pero ayudan al taller a preparar tu servicio.", acts: [A_CITA] },
     { k: ["crear expediente", "nuevo expediente", "expediente nuevo"],

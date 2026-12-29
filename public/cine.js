@@ -116,7 +116,7 @@
   let cargado = false;
   const cargar = () => {
     if (cargado) return; cargado = true;
-    import("/ensamble.js?v=d4").catch(err => { console.warn("Ensamble 3D no disponible:", err); sec.classList.add("ens-error"); });
+    import("/ensamble.js?v=d6").catch(err => { console.warn("Ensamble 3D no disponible:", err); sec.classList.add("ens-error"); });
   };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { cargar(); io.disconnect(); } }, { rootMargin: "120% 0px" });

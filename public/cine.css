@@ -59,8 +59,15 @@ body::after {
 }
 
 /* ---------- 3. Superficies de vidrio ---------- */
-.card, .login-card, dialog.acceso, .stat, .bot-panel, .serv-resumen, .cot-cliente {
-  background: var(--glass);
+/* Tarjetas: aspecto de vidrio con un degradado (sin backdrop-filter, que se recalcula en cada scroll) */
+.card, .stat, .serv-resumen, .cot-cliente {
+  background: linear-gradient(160deg, rgba(74, 34, 56, 0.72), rgba(43, 18, 34, 0.82));
+  border: 1px solid var(--linea);
+  box-shadow: inset 0 1px 0 rgba(245, 238, 240, 0.05);
+}
+/* Vidrio real solo en capas que flotan y casi no se mueven */
+.login-card, dialog.acceso, .bot-panel {
+  background: var(--glass-fuerte);
   border: 1px solid var(--linea);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
@@ -73,7 +80,7 @@ select option { background: var(--bg-void); }
 footer { border-top: 1px solid var(--linea); background: rgba(19, 9, 18, 0.5); }
 
 /* Encabezado translúcido */
-header { background: rgba(19, 9, 18, 0.58) !important; -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); border-bottom: 1px solid var(--linea); }
+header { background: rgba(19, 9, 18, 0.72) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); }
 nav a { transition: color 0.4s; }
 nav a:hover { color: var(--accent-glow); }
 @media (max-width: 1100px) { nav { background: rgba(19, 9, 18, 0.96) !important; } }
@@ -195,7 +202,7 @@ dialog.acceso[open] { animation: modalEntra 0.6s var(--ease) both; }
 #comofunciona .sc-pieza { transition: none !important; }
 
 /* ---------- 9. Detalles ---------- */
-.toast { background: var(--glass-fuerte); border: 1px solid var(--linea); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 14px; }
+.toast { background: rgba(43, 18, 34, 0.96); border: 1px solid var(--linea); border-radius: 14px; }
 .badge { border-radius: 999px; }
 .demo-banda { background: var(--accent-crimson) !important; color: #fff !important; }
 .demo-banda button { background: rgba(19, 9, 18, 0.85) !important; }
@@ -268,3 +275,9 @@ dialog.acceso[open] { animation: modalEntra 0.6s var(--ease) both; }
   .ensamble { height: 100vh; }
   .ens-cap:last-child > *, .ens-cap:last-child::before { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* Rendimiento: mientras se ve la escena 3D, nada encima vuelve a desenfocar el lienzo */
+html.en-ensamble header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 5, 9, 0.9) !important; }
+html.en-ensamble body::before { animation-play-state: paused; }
+.hero-halo { filter: none; }
+@media (max-width: 760px) { header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(19, 9, 18, 0.94) !important; } }
