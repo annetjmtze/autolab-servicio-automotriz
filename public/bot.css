@@ -1,25 +1,32 @@
-/* AutoBot: asistente virtual (paleta blanco, gris y rojo) */
-/* AutoBot acompañante: lo mueve bot.js */
+/* AutoBot: asistente virtual (paleta vino y morado) */
+/* AutoBot compacto: botón fijo en la esquina inferior derecha */
 .bot-launcher {
   position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 150;
-  width: 64px;
-  height: 90px;
-  padding: 0;
-  border: 0;
-  background: none;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  width: 58px;
+  height: 58px;
+  padding: 4px 6px 0;
+  border: 1px solid rgba(126, 34, 66, 0.6);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(58, 25, 45, 0.95), rgba(19, 9, 18, 0.95));
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(126, 34, 66, 0.12), 0 0 26px rgba(155, 28, 36, 0.28);
   cursor: pointer;
+  overflow: hidden;
   opacity: 0;
-  transition: opacity 0.4s;
-  will-change: transform;
+  transform: translateY(16px) scale(0.9);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, border-color 0.5s;
   -webkit-tap-highlight-color: transparent;
 }
-.bot-launcher.listo { opacity: 1; }
-.bot-launcher:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 12px; }
+.bot-launcher.listo { opacity: 1; transform: none; }
+.bot-launcher:hover { border-color: #E04843; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(224, 72, 67, 0.16), 0 0 34px rgba(224, 72, 67, 0.4); transform: translateY(-2px); }
+.bot-launcher[aria-expanded="true"] { border-color: #E04843; }
+.bot-launcher:focus-visible { outline: 2px solid #E04843; outline-offset: 4px; }
 .buddy-tilt { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; }
-.buddy-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)); }
+.buddy-svg { width: 100%; height: 118%; display: block; overflow: visible; }
+.b-shadow { display: none; }
 .buddy-svg g, .buddy-svg ellipse, .buddy-svg rect, .buddy-svg circle { transform-box: view-box; }
 .b-bob { animation: bFlota 2.6s ease-in-out infinite; }
 .b-shadow { transform-origin: 50px 134px; animation: bSombra 2.6s ease-in-out infinite; }
@@ -36,14 +43,6 @@
 .bot-launcher.camina .b-arm-l { animation: bBrazo 0.42s ease-in-out infinite reverse; }
 .bot-launcher.camina .b-arm-r { animation: bBrazo 0.42s ease-in-out infinite; }
 .bot-launcher.saluda .b-arm-r { animation: bSaluda 0.4s ease-in-out 3 alternate; }
-/* Pose recargado sobre la orilla de un recuadro */
-.bot-launcher.recargado .buddy-tilt { transform: rotate(-4deg); transition: transform 0.4s; }
-.bot-launcher.recargado .b-arm-l { transform: rotate(28deg); transition: transform 0.4s; }
-.bot-launcher.recargado .b-arm-r { transform: rotate(-8deg); transition: transform 0.4s; }
-.bot-launcher.recargado .b-leg-r { transform: translateX(-5px) rotate(-10deg); transition: transform 0.4s; }
-.bot-launcher.recargado .b-bob { animation-duration: 3.6s; }
-.bot-launcher.recargado .b-shadow { opacity: 0.55; }
-.bot-launcher.recargado.saluda .b-arm-r { animation: bSaluda 0.4s ease-in-out 3 alternate; }
 .bot-launcher.brinca .buddy-svg { animation: bBrinca 0.6s cubic-bezier(.3, 1.6, .5, 1); }
 .bot-launcher:hover .b-mouth { d: path("M35 45q5 5 10 0"); }
 .bot-launcher[aria-expanded="true"] .b-led { fill: #22c55e; }
@@ -57,27 +56,35 @@
 @keyframes bBrinca { 0% { transform: translateY(0) scaleY(1); } 25% { transform: translateY(2px) scaleY(0.92); } 55% { transform: translateY(-14px) scaleY(1.04); } 100% { transform: translateY(0); } }
 
 .buddy-bubble {
-  position: absolute;
-  right: calc(100% - 6px);
-  top: 2px;
+  position: fixed;
+  right: 92px;
+  bottom: 30px;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   width: max-content;
-  max-width: 190px;
-  background: #f2f2f2;
-  color: #1a1a1a;
+  max-width: min(240px, calc(100vw - 120px));
+  background: rgba(43, 18, 34, 0.92);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid rgba(126, 34, 66, 0.6);
+  color: #F5EEF0;
   font-size: 0.8rem;
   font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
-  padding: 8px 11px;
-  border-radius: 12px 12px 2px 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  line-height: 1.35;
+  padding: 9px 6px 9px 12px;
+  border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
   opacity: 0;
-  transform: translateY(6px) scale(0.9);
+  transform: translateX(8px) scale(0.96);
   transform-origin: 100% 100%;
-  transition: opacity 0.2s, transform 0.25s;
-  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.buddy-bubble[hidden] { display: none; }
 .buddy-bubble.show { opacity: 1; transform: none; }
+.buddy-texto { padding-top: 2px; }
+.buddy-cerrar { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(245, 238, 240, 0.08); color: #F5EEF0; font-size: 1rem; line-height: 1; cursor: pointer; }
+.buddy-cerrar:hover { background: #9B1C24; }
 
 .bot-msg { animation: bMsg 0.28s ease-out; }
 .bot-chip { animation: bMsg 0.3s ease-out both; }
@@ -91,7 +98,7 @@
 .bot-panel {
   position: fixed;
   right: 20px;
-  bottom: 100px;
+  bottom: 96px;
   z-index: 160;
   width: min(380px, calc(100vw - 32px));
   height: min(580px, calc(100vh - 124px));
@@ -193,9 +200,9 @@
 .bot-note { padding: 0 14px 10px; font-size: 0.7rem; color: var(--muted); }
 
 @media (max-width: 720px) {
-  .bot-launcher { width: 50px; height: 70px; }
-  .buddy-bubble { max-width: 160px; font-size: 0.76rem; }
-  .bot-panel { right: 12px; bottom: 84px; height: min(560px, calc(100dvh - 104px)); }
+  .bot-launcher { right: 16px; bottom: 16px; width: 52px; height: 52px; }
+  .buddy-bubble { right: 78px; bottom: 20px; font-size: 0.76rem; }
+  .bot-panel { right: 12px; bottom: 80px; height: min(560px, calc(100dvh - 100px)); }
   body.escribiendo .bot-launcher { opacity: 0; pointer-events: none; }
-  footer { padding-bottom: 92px; }
+  footer { padding-bottom: 84px; }
 }

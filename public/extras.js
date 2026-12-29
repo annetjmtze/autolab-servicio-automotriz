@@ -332,7 +332,7 @@
         <h3 style="margin-bottom: 6px;">Clientes por vencer su servicio</h3>
         <p class="record-meta" style="margin-bottom: 10px;">Próximo servicio en los siguientes 30 días o ya vencido.</p>
         ${porVencer.length ? porVencer.slice(0, 8).map(x => `<div class="proxima" data-id="${esc(x.e.id)}">
-            <span><strong>${esc(x.e.cliente)}</strong> · ${esc(x.e.vehiculo)} ${esc(x.e.anio)}<br><span class="record-meta">${x.u.proximaFecha < hoy ? '<b style="color:#f87171">Vencido</b> el ' : "Vence el "}${esc(fmtFecha(x.u.proximaFecha))}${x.e.recordado ? " · avisado " + esc(fmtFecha(String(x.e.recordado).slice(0, 10))) : ""}</span></span>
+            <span><strong>${esc(x.e.cliente)}</strong> · ${esc(x.e.vehiculo)} ${esc(x.e.anio)}<br><span class="record-meta">${x.u.proximaFecha < hoy ? '<b style="color:#ff8a85">Vencido</b> el ' : "Vence el "}${esc(fmtFecha(x.u.proximaFecha))}${x.e.recordado ? " · avisado " + esc(fmtFecha(String(x.e.recordado).slice(0, 10))) : ""}</span></span>
             ${telWA(x.e.telefono) ? `<a class="btn btn-ok btn-sm" data-action="recordar" href="https://wa.me/${telWA(x.e.telefono)}?text=${encodeURIComponent(msgRec(x))}" target="_blank" rel="noopener noreferrer">Avisar</a>` : ""}
           </div>`).join("") : '<p class="record-meta">Nadie por vencer este mes.</p>'}
       </div>
@@ -353,7 +353,7 @@
     if (!n) return "Revisando…";
     if (n.demo) return "En la prueba no se hacen respaldos reales.";
     if (!n.configurado) return "Aún no está configurado: faltan las variables SUPABASE_URL y SUPABASE_SERVICE_KEY en Railway. Mientras, usa “Descargar respaldo”.";
-    return "Copia automática cada semana en Supabase (" + esc(n.bucket) + "). " + (n.ultimo ? "Último: " + esc(new Date(n.ultimo).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })) + "." : "Todavía no hay respaldos.") + (n.error ? ' <span style="color:#f87171">Último error: ' + esc(n.error) + "</span>" : "");
+    return "Copia automática cada semana en Supabase (" + esc(n.bucket) + "). " + (n.ultimo ? "Último: " + esc(new Date(n.ultimo).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })) + "." : "Todavía no hay respaldos.") + (n.error ? ' <span style="color:#ff8a85">Último error: ' + esc(n.error) + "</span>" : "");
   }
   async function cargarNube() {
     try { estadoNube = await llamarApi("GET", "/api/respaldo/nube"); } catch (e) { estadoNube = null; }
@@ -502,7 +502,7 @@
     if (!info) { info = document.createElement("p"); info.id = "cupoInfo"; info.className = "record-meta"; info.style.marginTop = "6px"; f.insertAdjacentElement("afterend", info); }
     const m = mensajeCupo(f.value);
     info.textContent = m;
-    info.style.color = /no hay|no abre/.test(m) ? "#f87171" : "";
+    info.style.color = /no hay|no abre/.test(m) ? "#ff8a85" : "";
   }
   // Antes de enviar la solicitud por WhatsApp o correo
   window.autolabRevisarAgenda = function () {

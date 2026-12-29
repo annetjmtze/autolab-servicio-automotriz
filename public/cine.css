@@ -1,0 +1,223 @@
+/* =====================================================================
+   AutoLab · Rediseño cinematográfico
+   Paleta vino/morado, fondo atmosférico con grano, superficies de vidrio,
+   portada editorial, modal de acceso, spotlight y revelado por escenas.
+   Se carga después de los estilos base y los sobrescribe.
+   ===================================================================== */
+
+/* ---------- 1. Paleta y tokens ---------- */
+:root {
+  --bg-void: #130912;
+  --surface-plum: #3A192D;
+  --accent-wine: #7E2242;
+  --accent-crimson: #9B1C24;
+  --accent-glow: #E04843;
+  --text-primary: #F5EEF0;
+  --text-muted: #B8A5B0;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass: rgba(58, 25, 45, 0.55);
+  --glass-fuerte: rgba(43, 18, 34, 0.86);
+  --linea: rgba(126, 34, 66, 0.55);
+  --display: "Oswald", "Arial Narrow", "Roboto Condensed", sans-serif;
+
+  /* Los nombres que ya usa el sitio apuntan a la nueva paleta */
+  --bg: var(--bg-void);
+  --surface: var(--glass);
+  --surface-2: rgba(74, 34, 56, 0.62);
+  --border: var(--linea);
+  --text: var(--text-primary);
+  --muted: var(--text-muted);
+  --red: var(--accent-crimson);
+  --red-hover: var(--accent-glow);
+  --red-soft: rgba(155, 28, 36, 0.18);
+  --radius: 14px;
+}
+
+/* Easing cinematográfico en todas las transiciones */
+*, *::before, *::after { transition-timing-function: var(--ease) !important; }
+
+/* ---------- 2. Fondo atmosférico: degradados que se mueven + grano ---------- */
+html { background: var(--bg-void); }
+body { background: transparent; color: var(--text-primary); }
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 22% 18%, rgba(126, 34, 66, 0.34), transparent 70%),
+    radial-gradient(30% 28% at 82% 30%, rgba(155, 28, 36, 0.20), transparent 70%),
+    radial-gradient(42% 36% at 60% 88%, rgba(58, 25, 45, 0.75), transparent 70%),
+    var(--bg-void);
+  animation: atmosfera 32s var(--ease) infinite alternate;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes atmosfera {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, 3%, 0) scale(1.03); }
+}
+
+/* ---------- 3. Superficies de vidrio ---------- */
+.card, .login-card, dialog.acceso, .stat, .bot-panel, .serv-resumen, .cot-cliente {
+  background: var(--glass);
+  border: 1px solid var(--linea);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.record-item { background: rgba(58, 25, 45, 0.42); border-color: var(--linea); }
+.stat.acento { background: rgba(155, 28, 36, 0.22); border-color: rgba(224, 72, 67, 0.45); }
+input, select, textarea { background: rgba(19, 9, 18, 0.55) !important; border-color: var(--linea) !important; color: var(--text-primary) !important; transition: border-color 0.4s, box-shadow 0.4s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent-glow) !important; box-shadow: 0 0 0 3px rgba(224, 72, 67, 0.18) !important; outline: none; }
+select option { background: var(--bg-void); }
+.divider { border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--linea), transparent) 1; }
+footer { border-top: 1px solid var(--linea); background: rgba(19, 9, 18, 0.5); }
+
+/* Encabezado translúcido */
+header { background: rgba(19, 9, 18, 0.58) !important; -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); border-bottom: 1px solid var(--linea); }
+nav a { transition: color 0.4s; }
+nav a:hover { color: var(--accent-glow); }
+@media (max-width: 1100px) { nav { background: rgba(19, 9, 18, 0.96) !important; } }
+
+/* Botones */
+.btn { border-radius: 999px; transition: background 0.5s, border-color 0.5s, color 0.5s, transform 0.6s, box-shadow 0.6s; }
+.btn-primary { background: var(--accent-crimson); color: #fff; box-shadow: 0 0 0 1px rgba(224, 72, 67, 0.35), 0 10px 30px rgba(155, 28, 36, 0.35); }
+.btn-primary:hover { background: var(--accent-glow); box-shadow: 0 0 0 1px rgba(224, 72, 67, 0.6), 0 14px 44px rgba(224, 72, 67, 0.45); }
+.btn-outline, .btn-ghost { background: transparent; border: 1px solid rgba(245, 238, 240, 0.22); color: var(--text-primary); }
+.btn-outline:hover, .btn-ghost:hover { border-color: var(--accent-glow); color: #fff; background: rgba(224, 72, 67, 0.08); }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-glow); outline-offset: 3px; }
+.nav-login { background: var(--accent-crimson) !important; border-radius: 999px !important; }
+.nav-login:hover { background: var(--accent-glow) !important; }
+
+/* Títulos de sección editoriales */
+.section-header h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1; font-size: clamp(2.2rem, 5.4vw, 3.8rem); }
+.section-header .eyebrow { color: var(--accent-glow); letter-spacing: 4px; }
+.section-header p { color: var(--text-muted); }
+
+/* ---------- 4. Portada ---------- */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: calc(100svh - 64px); display: grid; place-items: center;
+  padding: 96px 20px 120px; border-bottom: 0; background: none !important; text-align: center;
+}
+.hero-fondo { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none; }
+.hero-palabra {
+  font-family: var(--display); font-weight: 700; line-height: 0.8; letter-spacing: -0.01em; white-space: nowrap;
+  font-size: clamp(7rem, 27vw, 30rem); color: rgba(245, 238, 240, 0.04);
+  -webkit-text-stroke: 1px rgba(224, 72, 67, 0.32);
+  will-change: transform; user-select: none;
+  animation: palabraEntra 2.2s var(--ease) both;
+}
+.hero-halo { position: absolute; width: min(80vw, 900px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(126, 34, 66, 0.45), transparent 70%); filter: blur(20px); animation: respira 9s var(--ease) infinite alternate; }
+@keyframes palabraEntra { from { opacity: 0; transform: scale(1.12); letter-spacing: 0.08em; } }
+@keyframes respira { to { transform: scale(1.12); opacity: 0.75; } }
+.hero-wrap { position: relative; max-width: 1100px; width: 100%; }
+.hero-contenido { display: grid; justify-items: center; gap: 0; }
+.hero-eyebrow { color: var(--accent-glow) !important; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; font-size: 0.78rem !important; margin: 0 0 22px !important;
+  animation: subir 1.1s var(--ease) 0.15s both; }
+.hero h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 0.92; letter-spacing: 0;
+  font-size: clamp(2.8rem, 8vw, 6.6rem); margin: 0 0 26px; max-width: 13ch; }
+.hero h1 .linea { display: block; overflow: hidden; padding: 0.16em 0.04em 0.04em; margin-top: -0.16em; }
+.hero h1 .linea { animation: lineaSube 1.2s var(--ease) both; }
+.hero h1 .linea:nth-child(2) { animation-delay: 0.12s; }
+.hero h1 em { font-style: normal; color: var(--accent-glow); text-shadow: 0 0 40px rgba(224, 72, 67, 0.35); }
+.hero h1 span { color: inherit; }
+.hero .hero-sub { color: var(--text-muted) !important; font-size: clamp(1rem, 1.6vw, 1.2rem) !important; max-width: 46ch !important; margin: 0 auto 38px !important; animation: subir 1.1s var(--ease) 0.35s both; }
+.hero .btn-group { animation: subir 1.1s var(--ease) 0.5s both; gap: 14px; }
+.hero .btn { padding: 15px 28px; font-size: 0.98rem; }
+@keyframes lineaSube { from { transform: translateY(105%); opacity: 0; filter: blur(8px); } }
+@keyframes subir { from { transform: translateY(24px); opacity: 0; filter: blur(6px); } }
+.hero-scroll { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; color: var(--text-muted); text-decoration: none; font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase; animation: subir 1s var(--ease) 0.9s both; }
+.hero-scroll span { width: 1px; height: 46px; background: linear-gradient(var(--accent-glow), transparent); animation: bajar 2.4s var(--ease) infinite; transform-origin: top; }
+@keyframes bajar { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* CTA con brillo magnético (cine.js mueve --bx/--by y el desplazamiento) */
+.btn-magnetico { position: relative; overflow: hidden; isolation: isolate; will-change: transform; }
+.btn-magnetico span { position: relative; z-index: 1; }
+.btn-magnetico::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; opacity: 0; transition: opacity 0.5s;
+  background: radial-gradient(120px circle at var(--bx, 50%) var(--by, 50%), rgba(255, 255, 255, 0.38), transparent 60%); }
+.btn-magnetico:hover::before { opacity: 1; }
+.btn-magnetico::after { content: ""; position: absolute; inset: -40%; z-index: 0; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%); transform: translateX(-60%); animation: destello 4.5s var(--ease) 1.6s infinite; }
+@keyframes destello { 0%, 70% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+
+/* ---------- 5. Modal de inicio de sesión ---------- */
+dialog.modal-login { margin: auto; padding: 0; border: 0; background: transparent; width: min(440px, calc(100vw - 28px)); max-height: calc(100svh - 28px); overflow: visible; color: var(--text-primary); }
+dialog.modal-login::backdrop { background: rgba(19, 9, 18, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+dialog.modal-login[open] { animation: modalEntra 0.7s var(--ease) both; }
+dialog.modal-login[open]::backdrop { animation: fundir 0.5s var(--ease) both; }
+@keyframes modalEntra { from { opacity: 0; transform: translateY(26px) scale(0.97); filter: blur(6px); } }
+@keyframes fundir { from { opacity: 0; } }
+.modal-login .login-card { position: relative; max-height: calc(100svh - 28px); overflow: auto; border-radius: 22px; padding: 30px 26px 24px; background: var(--glass-fuerte); border: 1px solid var(--linea); border-top: 1px solid rgba(224, 72, 67, 0.55); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(126, 34, 66, 0.25), 0 0 60px rgba(126, 34, 66, 0.25); }
+.modal-login .login-card h2 { font-family: var(--display); text-transform: uppercase; font-size: 1.7rem; letter-spacing: 0.5px; }
+.modal-login .login-pie button, .modal-login .link-btn { color: var(--accent-glow) !important; }
+.modal-cerrar { position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linea); background: rgba(19, 9, 18, 0.6); color: var(--text-primary); font-size: 1.4rem; line-height: 1; cursor: pointer; transition: background 0.4s, border-color 0.4s; }
+.modal-cerrar:hover { background: var(--accent-crimson); border-color: var(--accent-glow); }
+dialog.acceso { background: var(--glass-fuerte) !important; border-radius: 20px; border-top: 1px solid rgba(224, 72, 67, 0.55) !important; }
+dialog.acceso::backdrop { background: rgba(19, 9, 18, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+dialog.acceso[open] { animation: modalEntra 0.6s var(--ease) both; }
+
+/* ---------- 6. Tarjetas con borde luminoso que sigue al cursor (spotlight) ---------- */
+.card, .photo, .stat { position: relative; }
+.card::before, .photo::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity 0.6s; z-index: 2;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(224, 72, 67, 0.95), rgba(126, 34, 66, 0.4) 45%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.6s; z-index: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(224, 72, 67, 0.10), transparent 65%);
+}
+.card.luz::before, .card.luz::after, .photo.luz::before { opacity: 1; }
+.card > * { position: relative; z-index: 1; }
+.card-link:hover { transform: translateY(-4px); background: rgba(74, 34, 56, 0.6); }
+.card-cta { color: var(--accent-glow) !important; }
+
+/* Aparición de recuadros: suave, sin giros */
+.js-anim .anim { opacity: 0; transform: translateY(30px); transition: opacity 0.9s var(--ease), transform 1.1s var(--ease) !important; transform-origin: 50% 50%; }
+.js-anim .anim.visto { opacity: 1; transform: none; }
+
+/* ---------- 7. Secciones que se revelan como escenas (clip-path) ---------- */
+.escena { clip-path: inset(7% 4% 7% 4% round 36px); opacity: 0.25; transform: translateY(60px) scale(0.985);
+  transition: clip-path 1.3s var(--ease), opacity 1.1s var(--ease), transform 1.3s var(--ease) !important; will-change: clip-path, transform; }
+.escena.en-escena { clip-path: inset(0 0 0 0 round 0); opacity: 1; transform: none; }
+.escena.en-escena.fija { clip-path: none; transform: none; will-change: auto; }
+
+/* ---------- 8. Cómo funciona: colores de la nueva paleta ---------- */
+#comofunciona.scrolly { background:
+  radial-gradient(ellipse 60% 42% at 50% 40%, rgba(126, 34, 66, 0.32), transparent 70%),
+  radial-gradient(ellipse 60% 40% at 50% 100%, rgba(155, 28, 36, 0.18), transparent 70%), transparent; }
+#comofunciona .sc-titulo p { color: var(--accent-glow); }
+#comofunciona .sc-titulo p::before, #comofunciona .sc-titulo p::after { background: rgba(224, 72, 67, 0.55); }
+#comofunciona .sc-frase span, #comofunciona .sc-frase span::before, #comofunciona .sc-frase span::after { color: var(--accent-glow); text-shadow: 0 2px 24px rgba(224, 72, 67, 0.3); }
+#comofunciona .sc-progreso i.on { background: var(--accent-glow); }
+#comofunciona .sc-campo.activo { border-color: var(--accent-glow); box-shadow: 0 0 0 2px rgba(224, 72, 67, 0.18); }
+#comofunciona .sc-cel { box-shadow: inset 0 0 0 1.5px #5a2a44; }
+#comofunciona .sc-pieza { transition: none !important; }
+
+/* ---------- 9. Detalles ---------- */
+.toast { background: var(--glass-fuerte); border: 1px solid var(--linea); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 14px; }
+.badge { border-radius: 999px; }
+.demo-banda { background: var(--accent-crimson) !important; color: #fff !important; }
+.demo-banda button { background: rgba(19, 9, 18, 0.85) !important; }
+.empty-state { border-color: var(--linea) !important; }
+::selection { background: var(--accent-crimson); color: #fff; }
+.link-btn { color: var(--text-muted); }
+
+@media (max-width: 720px) {
+  .hero { min-height: calc(100svh - 70px); padding: 72px 18px 110px; }
+  .hero h1 { font-size: clamp(2.6rem, 13vw, 4.2rem); }
+  .escena { clip-path: inset(4% 2% 4% 2% round 24px); transform: translateY(40px); }
+}
+
+/* Sin animaciones si el usuario lo pidió */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .hero-halo, .hero-palabra, .btn-magnetico::after, .hero-scroll span { animation: none !important; }
+  .escena { clip-path: none !important; opacity: 1 !important; transform: none !important; }
+  .js-anim .anim { opacity: 1 !important; transform: none !important; }
+}
+
+/* Impresión: fondo blanco sin efectos */
+@media print {
+  html, body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+}

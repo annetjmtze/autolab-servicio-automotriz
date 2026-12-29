@@ -25,15 +25,15 @@
       <rect x="56" y="9" width="18" height="3.5" rx="1.7" fill="#bdbdbd"/>
       <rect x="11" y="14" width="58" height="46" rx="9" fill="#2e2e2e" stroke="#1a1a1a" stroke-width="2"/>
       <path d="M17 21Q30 17 50 18" stroke="#575757" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <circle cx="17" cy="20" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-      <circle cx="63" cy="20" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-      <circle cx="17" cy="54" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-      <circle cx="63" cy="54" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
+      <circle cx="17" cy="20" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+      <circle cx="63" cy="20" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+      <circle cx="17" cy="54" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+      <circle cx="63" cy="54" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
       <ellipse cx="31" cy="35" rx="5" ry="6.5" fill="#fff"/>
       <ellipse cx="49" cy="35" rx="5" ry="6.5" fill="#fff"/>
       <path d="M37 46q3 3 6 0" stroke="#cfcfcf" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <circle cx="82" cy="36" r="10" fill="#d4d4d4" stroke="#1a1a1a" stroke-width="2"/>
-      <circle cx="82" cy="36" r="7" fill="#f2f2f2" stroke="#dc2626" stroke-width="3"/>
+      <circle cx="82" cy="36" r="7" fill="#f2f2f2" stroke="#9B1C24" stroke-width="3"/>
       <circle cx="82" cy="36" r="3.4" fill="#9a9a9a" stroke="#1a1a1a" stroke-width="1"/>
     </symbol>
     <symbol id="bot-full" viewBox="0 0 100 140">
@@ -54,17 +54,20 @@
         <rect x="28" y="64" width="44" height="30" rx="7" fill="#f2f2f2"/>
       </g>
       <path d="M29 84h42v3a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6z" fill="#d4d4d4"/>
-      <circle cx="18" cy="70" r="6.5" fill="#3a3a3a" stroke="#dc2626" stroke-width="2.5"/>
-      <circle cx="82" cy="70" r="6.5" fill="#3a3a3a" stroke="#dc2626" stroke-width="2.5"/>
+      <circle cx="18" cy="70" r="6.5" fill="#3a3a3a" stroke="#9B1C24" stroke-width="2.5"/>
+      <circle cx="82" cy="70" r="6.5" fill="#3a3a3a" stroke="#9B1C24" stroke-width="2.5"/>
       <circle cx="38" cy="74" r="3" fill="#8a8a8a" stroke="#1a1a1a" stroke-width="1.2"/>
-      <rect x="52" y="72" width="14" height="3.5" rx="1.7" fill="#dc2626"/>
+      <rect x="52" y="72" width="14" height="3.5" rx="1.7" fill="#9B1C24"/>
       <g transform="translate(10 0) scale(0.8)"><use href="#bot-head" width="100" height="80"/></g>
     </symbol>
   </defs>
 </svg>
 
+<div class="buddy-bubble" id="buddyBubble" role="status" hidden>
+  <span class="buddy-texto" id="buddyTexto"></span>
+  <button type="button" class="buddy-cerrar" id="buddyCerrar" aria-label="Cerrar mensaje">×</button>
+</div>
 <button type="button" id="botLauncher" class="bot-launcher" aria-label="Abrir asistente virtual AutoBot" aria-expanded="false" aria-controls="botPanel">
-  <span class="buddy-bubble" id="buddyBubble" aria-hidden="true"></span>
   <span class="buddy-tilt">
     <svg class="buddy-svg" viewBox="0 0 100 140" aria-hidden="true">
       <ellipse class="b-shadow" cx="50" cy="134" rx="30" ry="4" fill="#000" opacity=".35"/>
@@ -79,10 +82,10 @@
           <rect x="28" y="64" width="44" height="30" rx="7" fill="#f2f2f2"/>
         </g>
         <path d="M29 84h42v3a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6z" fill="#d4d4d4"/>
-        <circle cx="18" cy="70" r="6.5" fill="#3a3a3a" stroke="#dc2626" stroke-width="2.5"/>
-        <circle cx="82" cy="70" r="6.5" fill="#3a3a3a" stroke="#dc2626" stroke-width="2.5"/>
+        <circle cx="18" cy="70" r="6.5" fill="#3a3a3a" stroke="#9B1C24" stroke-width="2.5"/>
+        <circle cx="82" cy="70" r="6.5" fill="#3a3a3a" stroke="#9B1C24" stroke-width="2.5"/>
         <circle cx="38" cy="74" r="3" fill="#8a8a8a" stroke="#1a1a1a" stroke-width="1.2"/>
-        <rect class="b-led" x="52" y="72" width="14" height="3.5" rx="1.7" fill="#dc2626"/>
+        <rect class="b-led" x="52" y="72" width="14" height="3.5" rx="1.7" fill="#9B1C24"/>
         <g class="b-look"><g transform="translate(10 0) scale(0.8)">
         <rect x="4" y="5" width="92" height="66" rx="13" fill="#f2f2f2"/>
         <path d="M5 56Q5 71 20 71H80Q95 71 95 56Z" fill="#d4d4d4"/>
@@ -90,14 +93,14 @@
         <rect x="56" y="9" width="18" height="3.5" rx="1.7" fill="#bdbdbd"/>
         <rect x="11" y="14" width="58" height="46" rx="9" fill="#2e2e2e" stroke="#1a1a1a" stroke-width="2"/>
         <path d="M17 21Q30 17 50 18" stroke="#575757" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <circle cx="17" cy="20" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-        <circle cx="63" cy="20" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-        <circle cx="17" cy="54" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
-        <circle cx="63" cy="54" r="2.4" fill="#dc2626" stroke="#1a1a1a" stroke-width="1"/>
+        <circle cx="17" cy="20" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+        <circle cx="63" cy="20" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+        <circle cx="17" cy="54" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
+        <circle cx="63" cy="54" r="2.4" fill="#9B1C24" stroke="#1a1a1a" stroke-width="1"/>
         <g class="b-eyes"><ellipse class="b-eye" cx="31" cy="35" rx="5" ry="6.5" fill="#fff"/><ellipse class="b-eye" cx="49" cy="35" rx="5" ry="6.5" fill="#fff"/></g>
         <path class="b-mouth" d="M37 46q3 3 6 0" stroke="#cfcfcf" stroke-width="1.6" fill="none" stroke-linecap="round"/>
         <circle cx="82" cy="36" r="10" fill="#d4d4d4" stroke="#1a1a1a" stroke-width="2"/>
-        <circle cx="82" cy="36" r="7" fill="#f2f2f2" stroke="#dc2626" stroke-width="3"/>
+        <circle cx="82" cy="36" r="7" fill="#f2f2f2" stroke="#9B1C24" stroke-width="3"/>
         <circle class="b-ear" cx="82" cy="36" r="3.4" fill="#9a9a9a" stroke="#1a1a1a" stroke-width="1"/>
       </g></g>
       </g>
@@ -321,150 +324,73 @@
 
   launcher.addEventListener("click", () => setOpen(panel.hidden));
 
-  /* ---------- AutoBot acompañante ---------- */
+  /* ---------- AutoBot compacto: fijo en la esquina, nunca tapa el contenido ----------
+     El globo solo aparece al pasar el mouse, al enfocar el botón o al tocar el ícono de ayuda,
+     y siempre se puede cerrar con ×. */
   const bubble = document.getElementById("buddyBubble");
-  const tilt = launcher.querySelector(".buddy-tilt");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bubbleTxt = document.getElementById("buddyTexto");
   const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let W = launcher.offsetWidth || 64, H = launcher.offsetHeight || 90;
-  let x = 0, y = 0, vx = 0, vy = 0;
-  let ancla = null;             // recuadro sobre el que está recargado
-  let pegado = false;           // ya llegó y se mueve junto con el recuadro
-  let lado = -1, burbujaT = 0;
   const clamp = (v, a, z) => Math.max(a, Math.min(z, v));
-  const movil = () => innerWidth < 720;
-  const parkX = () => innerWidth - W - (movil() ? 10 : 18);
-  const parkY = () => innerHeight - H - (movil() ? 8 : 14);
-  x = parkX(); y = parkY();
-  launcher.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+  let silenciado = false, burbujaT = 0;
   requestAnimationFrame(() => launcher.classList.add("listo"));
 
-  function decir(texto, ms) {
-    if (!panel.hidden) return;
-    bubble.textContent = texto;
-    bubble.classList.add("show");
+  function textoSeccion() { return (CTX[seccion] || CTX.inicio).hint; }
+  function mostrarGlobo(texto) {
+    if (!panel.hidden || silenciado) return;
+    bubbleTxt.textContent = texto || textoSeccion();
+    bubble.hidden = false;
+    requestAnimationFrame(() => bubble.classList.add("show"));
     clearTimeout(burbujaT);
-    burbujaT = setTimeout(() => bubble.classList.remove("show"), ms || 3200);
+  }
+  function ocultarGlobo(demora) {
+    clearTimeout(burbujaT);
+    burbujaT = setTimeout(() => {
+      bubble.classList.remove("show");
+      setTimeout(() => { if (!bubble.classList.contains("show")) bubble.hidden = true; }, 350);
+    }, demora || 0);
   }
   function gesto(clase, ms) {
     launcher.classList.remove(clase); void launcher.offsetWidth;
     launcher.classList.add(clase);
     setTimeout(() => launcher.classList.remove(clase), ms || 900);
   }
+  // Sustituye los avisos automáticos: ahora solo hace un gesto, sin globo encima del contenido
+  function decir() { gesto("brinca", 700); }
 
-  // Los ojos siguen al cursor (solo mira; ya no lo persigue)
   if (fino) {
+    launcher.addEventListener("mouseenter", () => mostrarGlobo());
+    launcher.addEventListener("mouseleave", () => ocultarGlobo(450));
+    bubble.addEventListener("mouseenter", () => clearTimeout(burbujaT));
+    bubble.addEventListener("mouseleave", () => ocultarGlobo(300));
+    // Los ojos miran hacia el cursor
     document.addEventListener("pointermove", ev => {
-      const cx = x + W / 2, cy = y + H * 0.3;
-      launcher.style.setProperty("--lx", clamp((ev.clientX - cx) / 260, -1, 1).toFixed(2));
-      launcher.style.setProperty("--ly", clamp((ev.clientY - cy) / 260, -1, 1).toFixed(2));
+      const r = launcher.getBoundingClientRect();
+      launcher.style.setProperty("--lx", clamp((ev.clientX - (r.left + r.width / 2)) / 260, -1, 1).toFixed(2));
+      launcher.style.setProperty("--ly", clamp((ev.clientY - (r.top + r.height * 0.3)) / 260, -1, 1).toFixed(2));
     }, { passive: true });
   }
+  launcher.addEventListener("focus", () => { if (launcher.matches(":focus-visible")) mostrarGlobo(); });
+  launcher.addEventListener("blur", () => ocultarGlobo(200));
+  document.getElementById("buddyCerrar").addEventListener("click", ev => {
+    ev.stopPropagation();
+    silenciado = true;               // no vuelve a salir en esta visita
+    ocultarGlobo(0);
+  });
 
-  /* --- Elegir el recuadro de información en el que se recarga --- */
-  const SEL = ".card, .photo, .map-box";
-  const techo = () => (document.querySelector("header")?.offsetHeight || 60) + H - 6;
-  function valido(el) {
-    if (!el || !el.isConnected || el.closest("#botPanel") || el.closest("[hidden]")) return false;
-    const r = el.getBoundingClientRect();
-    if (!r.width || r.width < W + 40) return false;
-    return r.top >= techo() && r.top <= innerHeight - 60;
-  }
-  function buscarAncla() {
-    const meta = innerHeight * 0.38;
-    let mejor = null, dist = Infinity;
-    document.querySelectorAll(SEL).forEach(el => {
-      if (!valido(el)) return;
-      const d = Math.abs(el.getBoundingClientRect().top - meta);
-      if (d < dist) { dist = d; mejor = el; }
-    });
-    // Se queda donde está mientras su recuadro siga visible: no brinca por cualquier scroll
-    if (valido(ancla) && mejor !== ancla) {
-      const dAct = Math.abs(ancla.getBoundingClientRect().top - meta);
-      if (dAct - dist < innerHeight * 0.22) return ancla;
-    }
-    return mejor;
-  }
-  function posAncla(el) {
-    const r = el.getBoundingClientRect();
-    const px = clamp(r.right - W - (movil() ? 14 : 22), 6, innerWidth - W - 6);
-    return { x: px, y: r.top - H + (movil() ? 7 : 9) };   // los pies quedan sobre la orilla del recuadro
-  }
-  function cambiarAncla(nueva) {
-    if (nueva === ancla) return;
-    const antes = ancla;
-    ancla = nueva;
-    pegado = false;
-    launcher.classList.remove("recargado");
-    if (nueva && antes) gesto("brinca", 700);
-  }
-
-  let revisar = true;
-  addEventListener("scroll", () => { revisar = true; }, { passive: true });
-  addEventListener("resize", () => { W = launcher.offsetWidth || W; H = launcher.offsetHeight || H; revisar = true; pegado = false; });
-  setInterval(() => { revisar = true; }, 600);   // por si cambia el contenido (panel, avisos, fotos)
-
-  function paso() {
-    const enEsquina = !panel.hidden || document.body.classList.contains("escribiendo") && movil();
-    if (revisar && !enEsquina) { revisar = false; cambiarAncla(buscarAncla()); }
-    let gx, gy;
-    if (enEsquina || !ancla) { gx = parkX(); gy = parkY(); if (enEsquina) pegado = false; }
-    else { const p = posAncla(ancla); gx = p.x; gy = p.y; }
-
-    if (pegado && ancla && !enEsquina) {
-      x = gx; y = gy; vx = vy = 0;            // recargado: se desplaza junto con el recuadro
-    } else {
-      vx = vx * 0.78 + (gx - x) * 0.07;
-      vy = vy * 0.78 + (gy - y) * 0.07;
-      x += vx; y += vy;
-      if (Math.hypot(gx - x, gy - y) < 1.2 && Math.hypot(vx, vy) < 0.4) {
-        x = gx; y = gy; vx = vy = 0;
-        if (ancla && !enEsquina && !pegado) { pegado = true; launcher.classList.add("recargado"); }
-      }
-    }
-    launcher.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-    const vel = Math.hypot(vx, vy);
-    if (vx > 1.6) lado = 1; else if (vx < -1.6) lado = -1;
-    launcher.classList.toggle("camina", vel > 0.8);
-    tilt.style.transform = pegado ? "" : "rotate(" + clamp(vx * 1.2, -14, 14).toFixed(1) + "deg) scaleX(" + lado + ")";
-    requestAnimationFrame(paso);
-  }
-  if (!reduce) requestAnimationFrame(paso);
-  else {
-    // Sin animaciones: se recarga directamente sobre el recuadro visible, sin caminar
-    const fijo = () => {
-      const a = !panel.hidden ? null : buscarAncla();
-      const p = a ? posAncla(a) : { x: parkX(), y: parkY() };
-      x = p.x; y = p.y;
-      launcher.classList.toggle("recargado", !!a);
-      launcher.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-    };
-    addEventListener("scroll", fijo, { passive: true }); addEventListener("resize", fijo); fijo();
-  }
-
-  // Sección en la que está el visitante → ayuda personalizada
-  const vistos = new Set();
+  // Sección en la que está el visitante → ayuda personalizada al abrir el chat
   const zonas = ["servicios", "taller", "citas", "opiniones", "ubicacion", "panel"].map(id => document.getElementById(id)).filter(Boolean);
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(entradas => {
-      for (const e of entradas) {
-        if (!e.isIntersecting) continue;
-        const id = e.target.id;
-        if (id === seccion) continue;
-        seccion = id;
-        if (!vistos.has(id)) { vistos.add(id); gesto("brinca", 700); setTimeout(() => decir(CTX[id].hint), 250); }
-      }
+      for (const e of entradas) if (e.isIntersecting) seccion = e.target.id;
     }, { rootMargin: "-45% 0px -50% 0px" });
     zonas.forEach(z => io.observe(z));
-    const inicioIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) seccion = "inicio"; }, { threshold: 0.5 });
     const hero = document.querySelector(".hero");
-    if (hero) inicioIO.observe(hero);
+    if (hero) new IntersectionObserver(([e]) => { if (e.isIntersecting) seccion = "inicio"; }, { threshold: 0.5 }).observe(hero);
   }
-  setTimeout(() => { gesto("saluda", 1300); decir(CTX.inicio.hint, 3600); }, 1200);
+  setTimeout(() => gesto("saluda", 1300), 1400);
 
-  // Reacciona cuando el visitante usa la página
-  addEventListener("autolab:preset", () => { gesto("saluda", 1200); setTimeout(() => decir("¡Listo! Te dejé el formulario preparado."), 500); });
-  launcher.addEventListener("click", () => { bubble.classList.remove("show"); gesto("brinca", 700); });
+  addEventListener("autolab:preset", () => gesto("saluda", 1200));
+  launcher.addEventListener("click", () => { ocultarGlobo(0); gesto("brinca", 700); });
 
   // En celular, el botón se oculta mientras el cliente escribe en un formulario de la página
   document.addEventListener("focusin", ev => {
